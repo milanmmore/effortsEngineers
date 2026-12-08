@@ -6,6 +6,8 @@ import SITE_CONFIG from "@/config/site";
 import HoneypotField from "@/components/HoneypotField";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
+const PHONE_PATTERN = /^\+?[0-9][0-9\s().-]{6,19}[0-9]$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
   ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".pdf", ".dwg",
 ]);
@@ -101,6 +103,25 @@ export default function EnquiryForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      setSubmitError("Enter a valid email address.");
+      return;
+    }
+
+    if (!PHONE_PATTERN.test(trimmedPhone)) {
+      setSubmitError("Enter a valid phone number with 7 to 20 digits.");
+      return;
+    }
+
+    const digitCount = trimmedPhone.replace(/\D/g, "").length;
+    if (digitCount < 7 || digitCount > 20) {
+      setSubmitError("Enter a valid phone number with 7 to 20 digits.");
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError("");
 
@@ -209,7 +230,7 @@ export default function EnquiryForm({
             {description}
           </p>
 
-          <form onSubmit={handleSubmit} style={{ display: "grid", gap: "16px" }}>
+          <form method="post" onSubmit={handleSubmit} style={{ display: "grid", gap: "16px" }}>
             <HoneypotField value={formData.website} onChange={updateField} />
             {submitError && (
               <p role="alert" style={{ margin: 0, padding: "12px 14px", border: "1px solid #fca5a5", borderRadius: "6px", color: "#991b1b", background: "#fef2f2" }}>
@@ -235,7 +256,19 @@ export default function EnquiryForm({
               </label>
               <label style={labelStyle}>
                 Phone / WhatsApp *
-                <input name="phone" type="tel" autoComplete="tel" required maxLength={40} value={formData.phone} onChange={updateField} style={inputStyle} />
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  minLength={7}
+                  maxLength={40}
+                  pattern="\+?[0-9][0-9\s().-]{5,38}[0-9]"
+                  title="Enter a valid phone number with 7 to 20 digits"
+                  value={formData.phone}
+                  onChange={updateField}
+                  style={inputStyle}
+                />
               </label>
             </div>
 
