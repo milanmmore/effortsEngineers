@@ -173,6 +173,9 @@ export async function ensureEssentialSchema() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
       CREATE INDEX IF NOT EXISTS idx_quotation_items_quotation_id ON quotation_items (quotation_id);
+
+      ALTER TABLE orders
+        ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id);
     `);
   } catch (err) {
     console.warn("[SCHEMA] Schema check note:", err.message);
