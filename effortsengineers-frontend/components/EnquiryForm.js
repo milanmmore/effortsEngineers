@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import API from "@/lib/axiosClient";
 import SITE_CONFIG from "@/config/site";
+import HoneypotField from "@/components/HoneypotField";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
@@ -209,20 +210,7 @@ export default function EnquiryForm({
           </p>
 
           <form onSubmit={handleSubmit} style={{ display: "grid", gap: "16px" }}>
-            <label
-              aria-hidden="true"
-              style={{ position: "absolute", width: "1px", height: "1px", padding: 0, margin: "-1px", overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}
-            >
-              Leave this field empty
-              <input
-                name="website"
-                type="text"
-                autoComplete="off"
-                tabIndex={-1}
-                value={formData.website}
-                onChange={updateField}
-              />
-            </label>
+            <HoneypotField value={formData.website} onChange={updateField} />
             {submitError && (
               <p role="alert" style={{ margin: 0, padding: "12px 14px", border: "1px solid #fca5a5", borderRadius: "6px", color: "#991b1b", background: "#fef2f2" }}>
                 {submitError}

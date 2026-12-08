@@ -8,9 +8,15 @@ BEGIN;
 
 -- 1. Carrier 06E Series
 UPDATE products
-SET compatible_models = '06E'
-WHERE (brand ILIKE 'Carrier%' OR series ILIKE '%06E%')
-  AND (compatible_models ILIKE '%sizes to add%' OR compatible_models ILIKE '%to add%');
+SET compatible_models = '06E 150, 06E 165, 06E 175, 06E 199, 06E 250, 06E 265, 06E 275, 06E 299'
+WHERE (brand ILIKE 'Carrier%' AND series ILIKE '%06E%')
+  AND (
+    compatible_models IS NULL
+    OR BTRIM(compatible_models) = ''
+    OR BTRIM(compatible_models) = '06E'
+    OR compatible_models ILIKE '%sizes to add%'
+    OR compatible_models ILIKE '%to add%'
+  );
 
 -- 2. Grasso V HP and V XHP Series
 UPDATE products
@@ -20,21 +26,33 @@ WHERE (brand ILIKE 'Grasso%' AND series ILIKE '%V HP%')
 
 -- 3. Sabroe HPO and HPC Series
 UPDATE products
-SET compatible_models = 'HPO 24, HPO / HPC'
+SET compatible_models = 'HPO 24, HPO 26, HPO 28, HPC 24, HPC 26, HPC 28'
 WHERE (brand ILIKE 'Sabroe%' AND series ILIKE '%HPO%')
-  AND (compatible_models ILIKE '%sizes to add%' OR compatible_models ILIKE '%to add%');
+  AND (
+    compatible_models ILIKE '%HPO / HPC%'
+    OR compatible_models ILIKE '%sizes to add%'
+    OR compatible_models ILIKE '%to add%'
+  );
 
 -- 4. Kirloskar PC Series
 UPDATE products
-SET compatible_models = 'PC 2, PC'
+SET compatible_models = 'PC 2, PC 4, PC 6'
 WHERE (brand ILIKE 'Kirloskar%' AND series ILIKE '%PC%')
-  AND (compatible_models ILIKE '%sizes to add%' OR compatible_models ILIKE '%to add%');
+  AND (
+    compatible_models ~ '(^|,\s*)PC(\s*$|\s*\()'
+    OR compatible_models ILIKE '%sizes to add%'
+    OR compatible_models ILIKE '%to add%'
+  );
 
 -- 5. Mycom J Series
 UPDATE products
-SET compatible_models = '6J2, J Series'
+SET compatible_models = '4J, 6J, 6J2, 8J'
 WHERE (brand ILIKE 'Mycom%' AND series ILIKE '%J Series%')
-  AND (compatible_models ILIKE '%sizes to add%' OR compatible_models ILIKE '%to add%');
+  AND (
+    compatible_models ILIKE '%J series%'
+    OR compatible_models ILIKE '%sizes to add%'
+    OR compatible_models ILIKE '%to add%'
+  );
 
 -- 6. Generic cleanup for any remaining 'to add' placeholder phrases across all products
 UPDATE products

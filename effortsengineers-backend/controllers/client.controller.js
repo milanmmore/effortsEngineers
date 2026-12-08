@@ -4,14 +4,6 @@ import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import { sendEmailNotification } from "../utils/emailNotification.js";
 
-// Browse catalog
-export const browseCatalog = asyncHandler(async (req, res) => {
-  const result = await db.query(
-    "SELECT id, name, description, price, created_at FROM products ORDER BY created_at DESC"
-  );
-  res.json(result.rows);
-});
-
 // Request a quotation
 export const requestQuotation = asyncHandler(async (req, res) => {
   const {

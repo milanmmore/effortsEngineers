@@ -24,24 +24,23 @@ const PUBLIC_PRODUCT_SELECT = PUBLIC_PRODUCT_COLUMNS
   .join(", ");
 const PUBLIC_PAGE_SIZE = 24;
 
+const cleanCatalogText = (value) => {
+  if (typeof value !== "string") return value;
+  return value
+    .replace(/\s*\((?!other\b)[^)]*\bto add\b[^)]*\)/gi, "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !/\bto add\b/i.test(part))
+    .join(", ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+};
+
 const toPublicProduct = (product) => ({
-  ...Object.fromEntries(PUBLIC_PRODUCT_COLUMNS.map((column) => {
-    const value = product[column];
-    if (typeof value !== "string") return [column, value];
-
-    const cleanedValue = column === "name"
-      ? value.replace(/\s*\([^)]*\bto add\b[^)]*\)/gi, "")
-      : value;
-    const sanitizedValue = cleanedValue
-      .split(",")
-      .map((part) => part.trim())
-      .filter((part) => part && !/\bto add\b/i.test(part))
-      .join(", ")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-
-    return [column, sanitizedValue];
-  })),
+  ...Object.fromEntries(PUBLIC_PRODUCT_COLUMNS.map((column) => [
+    column,
+    cleanCatalogText(product[column]),
+  ])),
 });
 
 // Placeholder list ($1, $2, ...) for the given number of columns.
@@ -132,12 +131,8 @@ export const getCatalogBrandRanges = asyncHandler(async (_req, res) => {
   res.json(
     result.rows.map((row) => ({
       brand: row.brand,
-      series: typeof row.series === "string"
-        ? row.series.replace(/\s*\([^)]*\bto add\b[^)]*\)/gi, "").split(",").map((p) => p.trim()).filter((p) => p && !/\bto add\b/i.test(p)).join(", ").trim()
-        : row.series,
-      compatible_models: typeof row.compatible_models === "string"
-        ? row.compatible_models.replace(/\s*\([^)]*\bto add\b[^)]*\)/gi, "").split(",").map((p) => p.trim()).filter((p) => p && !/\bto add\b/i.test(p)).join(", ").trim()
-        : row.compatible_models,
+      series: cleanCatalogText(row.series),
+      compatible_models: cleanCatalogText(row.compatible_models),
     }))
   );
 });

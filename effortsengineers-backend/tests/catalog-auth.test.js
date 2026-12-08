@@ -199,19 +199,31 @@ test("public catalog ranges returns distinct published brand/model combinations"
 
 test("catalog pagination is enabled by default and placeholder wording is removed", async () => {
   jest.spyOn(dbModule.default, "query").mockImplementation(async (sql) => {
-    if (sql.includes("COUNT(*)")) return { rows: [{ total: 1 }] };
+    if (sql.includes("COUNT(*)")) return { rows: [{ total: 2 }] };
     if (sql.includes("FROM products")) {
       return {
-        rows: [{
-          id: 8,
-          name: "Grasso V HP (sizes to add)",
-          brand: "Grasso",
-          category: "Cylinder Liner",
-          part_number: "GRA-VHP-100",
-          oem_no: "GRA-VHP-100",
-          compatible_models: "V HP (other sizes to add), V 450",
-          material_size: "Other sizes to add",
-        }],
+        rows: [
+          {
+            id: 8,
+            name: "Grasso V HP (sizes to add)",
+            brand: "Grasso",
+            category: "Cylinder Liner",
+            part_number: "GRA-VHP-100",
+            oem_no: "GRA-VHP-100",
+            compatible_models: "V HP (other sizes to add), V 450",
+            material_size: "Other sizes to add",
+          },
+          {
+            id: 9,
+            name: "Carrier 06E Cylinder Liner",
+            brand: "Carrier",
+            category: "Cylinder Liner",
+            part_number: "CAR-06E-100",
+            oem_no: "CAR-06E-100",
+            compatible_models: "06E (sizes to add)",
+            material_size: null,
+          },
+        ],
       };
     }
     return { rows: [] };
@@ -220,14 +232,27 @@ test("catalog pagination is enabled by default and placeholder wording is remove
   const res = await request(app).get("/api/catalog");
 
   expect(res.status).toBe(200);
-  expect(res.body).toMatchObject({ page: 1, pageSize: 24, total: 1, totalPages: 1 });
+  expect(res.body).toMatchObject({ page: 1, pageSize: 24, total: 2, totalPages: 1 });
   expect(res.body.products[0]).toMatchObject({
     name: "Grasso V HP",
     part_number: "GRA-VHP-100",
     compatible_models: "V 450",
     material_size: "",
   });
+  expect(res.body.products[1]).toMatchObject({
+    compatible_models: "06E",
+  });
   expect(JSON.stringify(res.body)).not.toMatch(/sizes to add/i);
+});
+
+test("retired GET /api/client/catalog requires auth and returns 410", async () => {
+  const unauthRes = await request(app).get("/api/client/catalog");
+  expect(unauthRes.status).toBe(401);
+
+  const authRes = await request(app)
+    .get("/api/client/catalog")
+    .set("Authorization", "Bearer user-token");
+  expect(authRes.status).toBe(410);
 });
 
 test("catalog brand filter is applied by the database query", async () => {
