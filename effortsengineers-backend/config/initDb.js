@@ -1,7 +1,7 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
-const db = require('./db');
+const db = require('../../docs/extra/config/db');
 
 (async () => {
   try {
