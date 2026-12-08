@@ -1,6 +1,6 @@
 import ProductsClient from "./ProductsClient";
 import BrandRangesSection from "@/components/BrandRangesSection";
-import { SITE_ORIGIN } from "@/config/siteOrigin";
+import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 import { createApiUrl } from "@/lib/apiBaseUrl";
 import SITE_CONFIG from "@/config/site";
 import { getServerBrandRanges } from "@/lib/serverBrandRanges";
@@ -19,8 +19,7 @@ export async function generateMetadata({ searchParams }) {
   const description = "Browse replacement compressor spare parts by brand, model series, and component category. Request a quote to confirm compatibility, availability, pricing, and delivery.";
   const canonical = new URL(canonicalPath, SITE_ORIGIN).toString();
 
-  const isIndexingEnabled = process.env.ALLOW_INDEXING === "true";
-  const robots = !isIndexingEnabled
+  const robots = !IS_INDEXING_ENABLED
     ? { index: false, follow: false }
     : hasFilters
       ? { index: false, follow: true }

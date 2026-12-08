@@ -14,16 +14,20 @@ export function normalizeCatalogProducts(data) {
         : "Availability on request"
     );
 
+    const partNumber = cleanRangeValue(item.part_number || item.oem_no || "");
+    const hasPartNumber = partNumber &&
+      !/^(?:part number not listed|not listed|n\/?a|tbd|to be confirmed)$/i.test(partNumber);
+
     return {
       id: item.id,
       name: cleanRangeValue(item.name || ""),
       brand: item.brand || "",
-      category: item.category || "",
-      part_number: item.part_number || "",
+      category: cleanRangeValue(item.category || ""),
+      part_number: hasPartNumber ? partNumber : "",
       series: cleanRangeValue(item.series || ""),
       compatible_models: cleanRangeValue(item.compatible_models || ""),
       material_size: cleanRangeValue(item.material_size || ""),
-      description: item.description || "",
+      description: cleanRangeValue(item.description || ""),
       image: item.image_url || "",
       alt_text: item.alt_text || "",
       stock_status: stockStatus,

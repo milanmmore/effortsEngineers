@@ -7,11 +7,9 @@ import QuoteBuilderDrawer from "@/components/QuoteBuilderDrawer";
 import AIChatbot from "@/components/AIChatbot";
 import FacebookButton from "@/components/FacebookButton";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import { SITE_ORIGIN } from "@/config/siteOrigin";
+import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 import { siteConfig } from "@/lib/siteConfig";
 import "./globals.css";
-
-const isIndexingEnabled = process.env.ALLOW_INDEXING === "true";
 
 const localBusinessData = {
   "@context": "https://schema.org",
@@ -42,8 +40,8 @@ export const metadata: Metadata = {
     canonical: new URL("/", SITE_ORIGIN).toString(),
   },
   robots: {
-    index: isIndexingEnabled,
-    follow: isIndexingEnabled,
+    index: IS_INDEXING_ENABLED,
+    follow: IS_INDEXING_ENABLED,
   },
 };
 

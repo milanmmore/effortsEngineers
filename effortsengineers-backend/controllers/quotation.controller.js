@@ -36,17 +36,25 @@ export const getQuotation = asyncHandler(async (req, res) => {
 
 // POST /api/quotations
 export const createQuotation = asyncHandler(async (req, res) => {
-  const { customer_id, product_id, quantity, price } = req.body;
+  const clientId = Number(req.body.client_id ?? req.body.customer_id);
+  const productId = Number(req.body.product_id);
+  const quantity = Number(req.body.quantity);
+  const total = Number(req.body.total ?? req.body.price);
 
-  if (!customer_id || !product_id || !quantity || !price) {
-    throw new ApiError(400, "Missing required fields");
+  if (
+    !Number.isInteger(clientId) || clientId <= 0 ||
+    !Number.isInteger(productId) || productId <= 0 ||
+    !Number.isInteger(quantity) || quantity <= 0 ||
+    !Number.isFinite(total) || total < 0
+  ) {
+    throw new ApiError(400, "A valid customer, product, quantity, and non-negative total are required.");
   }
 
   const result = await db.query(
-    `INSERT INTO quotations (customer_id, product_id, quantity, price)
+    `INSERT INTO quotations (client_id, product_id, quantity, total)
      VALUES ($1, $2, $3, $4)
      RETURNING *`,
-    [customer_id, product_id, quantity, price]
+    [clientId, productId, quantity, total]
   );
 
   res.status(201).json(result.rows[0]);

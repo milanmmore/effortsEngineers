@@ -251,6 +251,7 @@ describe("API Endpoints", () => {
 
   test("saved inquiry succeeds when notification delivery fails", async () => {
     global.fetch.mockRejectedValueOnce(new Error("provider unavailable"));
+    const dbQuery = jest.spyOn(dbModule.default, "query");
     const response = await request(app).post("/api/inquiries").send({
       name: "Test Customer",
       email: "customer@example.com",
@@ -267,6 +268,10 @@ describe("API Endpoints", () => {
       success: false,
       message: "Email provider could not be reached.",
     });
+    expect(dbQuery).toHaveBeenCalledWith(
+      expect.stringContaining("part_name"),
+      expect.arrayContaining(["Valve plate", 1])
+    );
   });
 
   test("quotation registration returns a reference and notification result", async () => {
@@ -300,6 +305,20 @@ describe("API Endpoints", () => {
       success: false,
       message: "Email provider could not be reached.",
     });
+  });
+
+  test("admin quotation creation uses the persisted schema columns", async () => {
+    const dbQuery = jest.spyOn(dbModule.default, "query");
+    const response = await request(app)
+      .post("/api/quotations")
+      .set("Authorization", "Bearer admin-token")
+      .send({ customer_id: 1, product_id: 2, quantity: 3, price: 250 });
+
+    expect(response.status).toBe(201);
+    expect(dbQuery).toHaveBeenCalledWith(
+      expect.stringContaining("(client_id, product_id, quantity, total)"),
+      [1, 2, 3, 250]
+    );
   });
 
   test("admin can create catalog item", async () => {

@@ -15,7 +15,7 @@ const { default: app } = await import("../server.js");
 
 describe("Admin Quotations & Orders Auth & Inventory Route Consolidation", () => {
   beforeEach(() => {
-    jest.spyOn(dbModule.default, "query").mockImplementation(async (sql) => {
+    jest.spyOn(dbModule.default, "query").mockImplementation(async (sql, params = []) => {
       if (sql.includes("FROM quotations")) {
         return {
           rows: [
@@ -36,6 +36,18 @@ describe("Admin Quotations & Orders Auth & Inventory Route Consolidation", () =>
             { id: 1, product_id: 5, quantity: 20, updated_at: new Date().toISOString() },
           ],
         };
+      }
+      if (sql.includes("UPDATE orders")) {
+        return { rows: [{ id: 1, status: params[1] || "processing", quantity: params[0] || 2 }] };
+      }
+      if (sql.includes("UPDATE inquiries")) {
+        return { rows: [{ id: 1, rfq_number: "EE-RFQ-1", status: params[0] }] };
+      }
+      if (sql.includes("UPDATE warranty_claims")) {
+        return { rows: [{ id: 2, claim_number: "EE-WC-1", status: params[0] }] };
+      }
+      if (sql.includes("FROM warranty_claims")) {
+        return { rows: [{ id: 2, claim_number: "EE-WC-1", status: "new" }] };
       }
       return { rows: [] };
     });
@@ -114,5 +126,57 @@ describe("Admin Quotations & Orders Auth & Inventory Route Consolidation", () =>
       .send({ quantity: 20 });
 
     expect(res.status).toBe(404);
+  });
+
+  test("warranty claim list is restricted to administrators", async () => {
+    expect((await request(app).get("/api/warranty/claims")).status).toBe(401);
+    const clientResponse = await request(app)
+      .get("/api/warranty/claims")
+      .set("Authorization", "Bearer client-token");
+    expect(clientResponse.status).toBe(403);
+    const adminResponse = await request(app)
+      .get("/api/warranty/claims")
+      .set("Authorization", "Bearer admin-token");
+    expect(adminResponse.status).toBe(200);
+    expect(adminResponse.body).toHaveLength(1);
+  });
+
+  test("admins can update inquiry and warranty claim statuses", async () => {
+    const inquiryResponse = await request(app)
+      .patch("/api/inquiries/1/status")
+      .set("Authorization", "Bearer admin-token")
+      .send({ status: "reviewing" });
+    expect(inquiryResponse.status).toBe(200);
+    expect(inquiryResponse.body.status).toBe("reviewing");
+
+    const claimResponse = await request(app)
+      .patch("/api/warranty/claims/2/status")
+      .set("Authorization", "Bearer admin-token")
+      .send({ status: "approved" });
+    expect(claimResponse.status).toBe(200);
+    expect(claimResponse.body.status).toBe("approved");
+  });
+
+  test("admins cannot set unsupported inquiry or warranty statuses", async () => {
+    const inquiryResponse = await request(app)
+      .patch("/api/inquiries/1/status")
+      .set("Authorization", "Bearer admin-token")
+      .send({ status: "not-a-status" });
+    expect(inquiryResponse.status).toBe(400);
+
+    const claimResponse = await request(app)
+      .patch("/api/warranty/claims/2/status")
+      .set("Authorization", "Bearer admin-token")
+      .send({ status: "not-a-status" });
+    expect(claimResponse.status).toBe(400);
+  });
+
+  test("admins can update an order status without resending quantity", async () => {
+    const response = await request(app)
+      .put("/api/orders/1")
+      .set("Authorization", "Bearer admin-token")
+      .send({ status: "Dispatched" });
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("dispatched");
   });
 });

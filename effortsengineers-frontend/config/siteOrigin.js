@@ -29,3 +29,6 @@ function toOrigin(value) {
 }
 
 export const SITE_ORIGIN = toOrigin(withProtocol);
+export const IS_INDEXING_ENABLED =
+  process.env.ALLOW_INDEXING === "true" &&
+  new URL(SITE_ORIGIN).hostname !== "dev.effortsengineers.in";

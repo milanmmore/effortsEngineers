@@ -89,10 +89,10 @@ export const BRAND_INFO = {
   name: "Efforts Engineers",
   titlePrefix: "EFFORTS",
   titleSuffix: "ENGINEERS",
-  tagline: "Efforts Engineers - Engineering Excellence Since 1986",
-  taglineSecondary: "Delivering Industrial Automation & Engineering Solutions Since 1986",
+  tagline: "Compressor Spares & Service Coordination Since 1986",
+  taglineSecondary: "Industrial Compressor Spare Parts & Service Coordination",
   establishedYear: 1986,
-  yearsInBusinessText: "Delivering Industrial Automation & Engineering Solutions Since 1986",
+  yearsInBusinessText: "Compressor spares and service coordination since 1986",
   yearsInBusinessShort: "Since 1986",
 };
 
@@ -124,7 +124,7 @@ export const CONTACT_DETAILS = {
   whatsappRaw: rawPhone,
   primaryEmail,
   secondaryEmail,
-  emails: [primaryEmail, secondaryEmail].filter(Boolean),
+  emails: [...new Set([primaryEmail, secondaryEmail].filter(Boolean))],
   businessHours,
   businessHoursLabel: businessHours,
   openingHours: ["Mo-Sa 09:30-18:30"],
