@@ -5,6 +5,17 @@ import ApiError from "../utils/ApiError.js";
 import { sendEmailNotification } from "../utils/emailNotification.js";
 import { randomUUID } from "node:crypto";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const normalizeAndValidatePhone = (phone) => {
+  if (typeof phone !== "string") return null;
+  const trimmed = phone.trim();
+  if (!/^\+?[0-9][0-9\s().-]*[0-9]$/.test(trimmed)) return null;
+  const digitCount = trimmed.replace(/\D/g, "").length;
+  if (digitCount < 7 || digitCount > 20) return null;
+  return trimmed;
+};
+
 // In-memory fallback if table doesn't exist
 const memoryInquiries = [
   {
@@ -74,13 +85,31 @@ export const createInquiry = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Unable to submit inquiry.");
   }
 
-  if (!name || (!email && !phone)) {
+  const normalizedName = typeof name === "string" ? name.trim() : "";
+  const normalizedEmail = typeof email === "string" ? email.trim() : "";
+  const normalizedPhone = normalizeAndValidatePhone(phone);
+
+  if (!normalizedName || (!normalizedEmail && !normalizedPhone)) {
     throw new ApiError(400, "Name and either email or phone are required");
+  }
+
+  if (normalizedEmail && !EMAIL_PATTERN.test(normalizedEmail)) {
+    throw new ApiError(400, "A valid email address is required.");
+  }
+
+  if (typeof phone === "string" && phone.trim() && !normalizedPhone) {
+    throw new ApiError(400, "A valid phone number with 7 to 20 digits is required.");
+  }
+
+  const quantityNumber = Number(quantity);
+  if (quantity !== undefined && quantity !== null && quantity !== "" &&
+      (!Number.isInteger(quantityNumber) || quantityNumber < 1 || quantityNumber > 100000)) {
+    throw new ApiError(400, "Quantity must be a whole number between 1 and 100000.");
   }
 
   if (
     attachment_url &&
-    !/^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|jpeg|png|webp|pdf|dwg)$/i.test(attachment_url)
+    !/^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|jpeg|png|webp|heic|heif|pdf|dwg)$/i.test(attachment_url)
   ) {
     throw new ApiError(400, "Attachment URL must reference an uploaded file.");
   }
@@ -94,14 +123,14 @@ export const createInquiry = asyncHandler(async (req, res) => {
     .join("\n\n");
   const inquiryRecord = {
     id: rfqId,
-    name,
-    email: email || "N/A",
-    phone: phone || "N/A",
+    name: normalizedName,
+    email: normalizedEmail || "N/A",
+    phone: normalizedPhone || "N/A",
     company: company || "N/A",
     brand: brand || "Unspecified",
     model: model || "Unspecified",
     part_name: part_name || "General Spares Requirement",
-    quantity: Number(quantity) || 1,
+    quantity: quantityNumber || 1,
     urgency: urgency || "Standard Delivery",
     message: inquiryMessage,
     attachment_url: attachment_url || null,
@@ -114,7 +143,7 @@ export const createInquiry = asyncHandler(async (req, res) => {
     await db.query(
       `INSERT INTO inquiries (rfq_number, name, email, phone, company, brand, model, message, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [rfqId, name, email, phone, company, brand, model, inquiryMessage, "new"]
+      [rfqId, normalizedName, normalizedEmail || null, normalizedPhone || null, company, brand, model, inquiryMessage, "new"]
     );
     console.log(`[DB] Successfully inserted inquiry ${rfqId} into database table inquiries`);
   } catch (err) {
@@ -131,7 +160,7 @@ export const createInquiry = asyncHandler(async (req, res) => {
 
   const notification = await sendEmailNotification({
     subject: `Technical RFQ: ${inquiryRecord.brand} - ${inquiryRecord.part_name}`,
-    replyTo: email,
+    replyTo: normalizedEmail || undefined,
     reference: rfqId,
     data: {
       Greeting: "Hello, we received a compressor parts enquiry:",

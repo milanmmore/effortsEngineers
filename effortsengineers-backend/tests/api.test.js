@@ -215,6 +215,40 @@ describe("API Endpoints", () => {
     expect(res.body.message || res.body.error?.message).toMatch(/Unable to submit inquiry/);
   });
 
+  test("inquiry rejects invalid email addresses", async () => {
+    const res = await request(app).post("/api/inquiries").send({
+      name: "QA Tester",
+      email: "invalid-email",
+      phone: "+91 90000 00000",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message || res.body.error?.message).toMatch(/valid email/i);
+  });
+
+  test("inquiry rejects invalid phone numbers", async () => {
+    const res = await request(app).post("/api/inquiries").send({
+      name: "QA Tester",
+      email: "qa@example.com",
+      phone: "123",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message || res.body.error?.message).toMatch(/valid phone/i);
+  });
+
+  test("inquiry rejects invalid quantity values", async () => {
+    const res = await request(app).post("/api/inquiries").send({
+      name: "QA Tester",
+      email: "qa@example.com",
+      phone: "+91 90000 00000",
+      quantity: 0,
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message || res.body.error?.message).toMatch(/quantity/i);
+  });
+
   test("saved inquiry succeeds when notification delivery fails", async () => {
     global.fetch.mockRejectedValueOnce(new Error("provider unavailable"));
     const response = await request(app).post("/api/inquiries").send({
