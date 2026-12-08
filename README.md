@@ -109,11 +109,15 @@ npm run dev
 ```
 
 Inquiry, warranty, and quotation notifications are sent by the backend after the
-request is saved. Set `FORMSUBMIT_TOKEN` in the backend's local `.env` and in the
-backend deployment's secret environment variables. The FormSubmit endpoint was
-previously embedded in browser code; generate a new FormSubmit token and use the
-new value for local and deployed environments. Email delivery failures do not
-undo a saved request and are reported to the submitter.
+request is saved. Set `FORMSUBMIT_TOKEN` in the backend's secret environment for
+production. For dev/staging, set `APP_ENV=staging`, configure a separate
+`STAGING_FORMSUBMIT_TOKEN` verified for the QA inbox, and set
+`STAGING_EMAIL_TO` plus `STAGING_EMAIL_ALLOWLIST` to that inbox. Staging sends
+fail closed when these settings are missing or the recipient is not allow-listed;
+non-allow-listed CC and reply-to addresses are dropped, and staging does not send
+customer autoresponses. Keep production and staging FormSubmit tokens separate.
+Never put these settings in frontend environment variables. Email delivery
+failures do not undo a saved request and are reported to the submitter.
 
 ### 3. Frontend Setup (`effortsengineers-frontend`)
 ```bash
