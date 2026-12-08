@@ -1,8 +1,19 @@
 const isProduction = process.env.NODE_ENV === "production";
-const configuredApiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").trim();
-const trustedOriginConfig = (process.env.NEXT_PUBLIC_API_TRUSTED_ORIGINS || "").trim();
+const configuredApiUrl = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  (isProduction
+    ? "https://effortsengineers-backend-production.up.railway.app"
+    : "http://localhost:5000")
+).trim();
+const trustedOriginConfig = (
+  process.env.NEXT_PUBLIC_API_TRUSTED_ORIGINS ||
+  (isProduction
+    ? "https://effortsengineers-backend-production.up.railway.app"
+    : "")
+).trim();
 const trustedHostnameConfig = (
-  process.env.NEXT_PUBLIC_API_TRUSTED_HOSTNAMES || "dev.effortsengineers.in,localhost,127.0.0.1"
+  process.env.NEXT_PUBLIC_API_TRUSTED_HOSTNAMES ||
+  "dev.effortsengineers.in,effortsengineers-backend-production.up.railway.app,localhost,127.0.0.1"
 ).trim();
 
 function parseOrigin(value, label) {
