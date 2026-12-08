@@ -1,19 +1,17 @@
-import { SITE_ORIGIN } from "@/config/siteOrigin";
+import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 
 export const dynamic = "force-static";
 
-const isIndexingEnabled = process.env.ALLOW_INDEXING === "true";
-
 export default function robots() {
   return {
-    rules: isIndexingEnabled
+    rules: IS_INDEXING_ENABLED
       ? {
           userAgent: "*",
           allow: "/",
           disallow: ["/admin", "/admin/", "/client", "/client/", "/auth", "/auth/", "/api", "/api/"],
         }
       : { userAgent: "*", disallow: "/" },
-    ...(isIndexingEnabled && {
+    ...(IS_INDEXING_ENABLED && {
       sitemap: new URL("/sitemap.xml", SITE_ORIGIN).toString(),
     }),
   };

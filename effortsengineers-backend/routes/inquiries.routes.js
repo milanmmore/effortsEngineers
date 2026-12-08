@@ -1,7 +1,11 @@
 // routes/inquiries.routes.js
 import express from "express";
 import rateLimit from "express-rate-limit";
-import { createInquiry, listInquiries } from "../controllers/inquiries.controller.js";
+import {
+  createInquiry,
+  listInquiries,
+  updateInquiryStatus,
+} from "../controllers/inquiries.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -17,5 +21,6 @@ const inquiryRateLimit = rateLimit({
 
 router.post("/", inquiryRateLimit, createInquiry);
 router.get("/", requireAuth, requireRole("admin"), listInquiries);
+router.patch("/:id/status", requireAuth, requireRole("admin"), updateInquiryStatus);
 
 export default router;

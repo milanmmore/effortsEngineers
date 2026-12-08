@@ -1,4 +1,4 @@
-import { SITE_ORIGIN } from "@/config/siteOrigin";
+import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 import { createApiUrl } from "@/lib/apiBaseUrl";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,8 @@ function getProductLastModified(product) {
 }
 
 export default async function sitemap() {
+  if (!IS_INDEXING_ENABLED) return [];
+
   const paths = publicPaths.map((path) => ({
     url: new URL(path, SITE_ORIGIN).toString(),
     changeFrequency: path === "/products" ? "daily" : "monthly",

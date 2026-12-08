@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createApiUrl } from "@/lib/apiBaseUrl";
-import { SITE_ORIGIN } from "@/config/siteOrigin";
+import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 import ProductDetailClient from "./ProductDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -25,14 +25,37 @@ export async function generateMetadata({ params }) {
       };
     }
     const product = await response.json();
-    const isIndexingEnabled = process.env.ALLOW_INDEXING === "true";
+    const displayName = product.brand &&
+      product.name.toLowerCase().startsWith(product.brand.toLowerCase())
+      ? product.name
+      : `${product.brand ? `${product.brand} ` : ""}${product.name}`;
+    const title = `${displayName} | Efforts Engineers`;
+    const description = product.description ||
+      `${product.brand ? `${product.brand} ` : ""}${product.name} compressor spare part. Compatibility, availability, pricing, and dispatch are confirmed per enquiry.`;
+    const canonical = new URL(`/products/${id}`, SITE_ORIGIN).toString();
+    let socialImage;
+    if (product.image_url && !/\/components\.jpeg(?:[?#]|$)/i.test(product.image_url)) {
+      try {
+        socialImage = new URL(product.image_url, SITE_ORIGIN).toString();
+      } catch {
+        console.warn(`Ignoring invalid social image URL for product ${id}.`);
+      }
+    }
     return {
-      title: `${product.name} | Efforts Engineers`,
-      description: product.description || `${product.name} compressor spare part details and enquiry.`,
-      robots: !isIndexingEnabled
+      title,
+      description,
+      robots: !IS_INDEXING_ENABLED
         ? { index: false, follow: false }
         : { index: true, follow: true },
-      alternates: { canonical: new URL(`/products/${id}`, SITE_ORIGIN).toString() },
+      alternates: { canonical },
+      openGraph: {
+        type: "website",
+        url: canonical,
+        title,
+        description,
+        siteName: "Efforts Engineers",
+        ...(socialImage && { images: [socialImage] }),
+      },
     };
   } catch (error) {
     console.error("Failed to load product metadata:", error);

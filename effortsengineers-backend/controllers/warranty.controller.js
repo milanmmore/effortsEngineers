@@ -6,7 +6,7 @@ import { sendEmailNotification } from "../utils/emailNotification.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ATTACHMENT_PATTERN =
-  /^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|jpeg|png|webp|pdf|dwg)$/i;
+  /^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|jpeg|png|webp|heic|heif|pdf|dwg)$/i;
 
 export const createWarrantyClaim = asyncHandler(async (req, res) => {
   const {
@@ -93,4 +93,37 @@ export const createWarrantyClaim = asyncHandler(async (req, res) => {
     claim,
     notification,
   });
+});
+
+export const listWarrantyClaims = asyncHandler(async (_req, res) => {
+  const result = await db.query(
+    "SELECT * FROM warranty_claims ORDER BY created_at DESC"
+  );
+  res.json(result.rows);
+});
+
+const WARRANTY_STATUSES = new Set([
+  "new",
+  "reviewing",
+  "approved",
+  "rejected",
+  "closed",
+]);
+
+export const updateWarrantyClaimStatus = asyncHandler(async (req, res) => {
+  const { status } = req.body;
+  const normalizedStatus = typeof status === "string" ? status.trim().toLowerCase() : "";
+  if (!WARRANTY_STATUSES.has(normalizedStatus)) {
+    throw new ApiError(400, `status must be one of: ${[...WARRANTY_STATUSES].join(", ")}`);
+  }
+
+  const result = await db.query(
+    `UPDATE warranty_claims
+     SET status = $1, updated_at = CURRENT_TIMESTAMP
+     WHERE id = $2
+     RETURNING *`,
+    [normalizedStatus, req.params.id]
+  );
+  if (!result.rows[0]) throw new ApiError(404, "Warranty claim not found.");
+  res.json(result.rows[0]);
 });

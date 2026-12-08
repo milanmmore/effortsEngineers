@@ -123,6 +123,9 @@ CREATE INDEX IF NOT EXISTS idx_quotation_items_quotation_id ON quotation_items (
 
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
+  customer_id INT REFERENCES clients(id),
+  product_id INT REFERENCES products(id),
+  quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
   quotation_id INT REFERENCES quotations(id),
   user_id INT REFERENCES users(id),
   status VARCHAR(50) DEFAULT 'pending',
@@ -130,7 +133,26 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 
 ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS customer_id INT REFERENCES clients(id),
+  ADD COLUMN IF NOT EXISTS product_id INT REFERENCES products(id),
+  ADD COLUMN IF NOT EXISTS quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
   ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_customer_id_fkey') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_customer_id_fkey
+      FOREIGN KEY (customer_id) REFERENCES clients(id) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_product_id_fkey') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_product_id_fkey
+      FOREIGN KEY (product_id) REFERENCES products(id) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_quantity_positive_check') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_quantity_positive_check
+      CHECK (quantity > 0) NOT VALID;
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS inventory (
   id SERIAL PRIMARY KEY,
@@ -175,10 +197,24 @@ CREATE TABLE IF NOT EXISTS inquiries (
   company VARCHAR(150),
   brand VARCHAR(100),
   model VARCHAR(100),
+  part_name VARCHAR(160),
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+  urgency VARCHAR(100),
+  destination_country VARCHAR(100),
+  attachment_url TEXT,
   message TEXT,
   status VARCHAR(50) DEFAULT 'new',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE inquiries
+  ADD COLUMN IF NOT EXISTS part_name VARCHAR(160),
+  ADD COLUMN IF NOT EXISTS quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+  ADD COLUMN IF NOT EXISTS urgency VARCHAR(100),
+  ADD COLUMN IF NOT EXISTS destination_country VARCHAR(100),
+  ADD COLUMN IF NOT EXISTS attachment_url TEXT,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE IF NOT EXISTS warranty_claims (
   id SERIAL PRIMARY KEY,
@@ -193,8 +229,12 @@ CREATE TABLE IF NOT EXISTS warranty_claims (
   issue TEXT NOT NULL,
   attachment_url TEXT,
   status VARCHAR(50) NOT NULL DEFAULT 'new',
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE warranty_claims
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- -----------------------------------------------------------------------------
 -- PART 2: CATALOG STRUCTURE (from Efforts_Engineers_Parts_Photo_Master_Sheet.xlsx)

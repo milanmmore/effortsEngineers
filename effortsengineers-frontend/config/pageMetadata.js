@@ -1,4 +1,4 @@
-import { SITE_ORIGIN } from "@/config/siteOrigin";
+import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 
 const pageMetadata = {
   about: {
@@ -112,6 +112,18 @@ const pageMetadata = {
     description: "Efforts Engineers internal RFQ and quotation management.",
     noindex: true,
   },
+  adminInquiries: {
+    path: "/admin/inquiries",
+    title: "Parts Enquiries | Efforts Engineers Administration",
+    description: "Internal parts enquiry review and status management.",
+    noindex: true,
+  },
+  adminWarranty: {
+    path: "/admin/warranty",
+    title: "Warranty Claims | Efforts Engineers Administration",
+    description: "Internal warranty claim review and status management.",
+    noindex: true,
+  },
 };
 
 export function getPageMetadata(pageKey) {
@@ -120,8 +132,7 @@ export function getPageMetadata(pageKey) {
     throw new Error(`Missing page metadata for "${pageKey}".`);
   }
 
-  const isIndexingEnabled = process.env.ALLOW_INDEXING === "true";
-  const shouldNoIndex = !isIndexingEnabled || Boolean(page.noindex);
+  const shouldNoIndex = !IS_INDEXING_ENABLED || Boolean(page.noindex);
 
   return {
     title: page.title,

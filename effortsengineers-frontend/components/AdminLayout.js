@@ -37,6 +37,16 @@ export default function AdminLayout({ children }) {
                   🚚 Order Fulfillment
                 </Link>
               </li>
+              <li>
+                <Link href="/admin/inquiries" className={isActive("/admin/inquiries") ? "active" : ""}>
+                  Parts Enquiries
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/warranty" className={isActive("/admin/warranty") ? "active" : ""}>
+                  Warranty Claims
+                </Link>
+              </li>
             </ul>
           </nav>
         </aside>

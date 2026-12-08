@@ -163,6 +163,43 @@ export async function ensureEssentialSchema() {
         ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'pending',
         ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 
+      ALTER TABLE orders
+        ADD COLUMN IF NOT EXISTS customer_id INT REFERENCES clients(id),
+        ADD COLUMN IF NOT EXISTS product_id INT REFERENCES products(id),
+        ADD COLUMN IF NOT EXISTS quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
+        ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id);
+
+      ALTER TABLE inquiries
+        ADD COLUMN IF NOT EXISTS part_name VARCHAR(160),
+        ADD COLUMN IF NOT EXISTS quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+        ADD COLUMN IF NOT EXISTS urgency VARCHAR(100),
+        ADD COLUMN IF NOT EXISTS destination_country VARCHAR(100),
+        ADD COLUMN IF NOT EXISTS attachment_url TEXT,
+        ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+      ALTER TABLE warranty_claims
+        ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_customer_id_fkey') THEN
+          ALTER TABLE orders ADD CONSTRAINT orders_customer_id_fkey
+            FOREIGN KEY (customer_id) REFERENCES clients(id) NOT VALID;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_product_id_fkey') THEN
+          ALTER TABLE orders ADD CONSTRAINT orders_product_id_fkey
+            FOREIGN KEY (product_id) REFERENCES products(id) NOT VALID;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_quantity_positive_check') THEN
+          ALTER TABLE orders ADD CONSTRAINT orders_quantity_positive_check
+            CHECK (quantity > 0) NOT VALID;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'inquiries'::regclass AND conname = 'inquiries_quantity_positive_check') THEN
+          ALTER TABLE inquiries ADD CONSTRAINT inquiries_quantity_positive_check
+            CHECK (quantity > 0) NOT VALID;
+        END IF;
+      END $$;
+
       CREATE TABLE IF NOT EXISTS quotation_items (
         id SERIAL PRIMARY KEY,
         quotation_id INTEGER NOT NULL REFERENCES quotations(id) ON DELETE CASCADE,

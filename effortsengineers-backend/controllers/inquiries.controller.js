@@ -141,9 +141,27 @@ export const createInquiry = asyncHandler(async (req, res) => {
   try {
     // Attempt database insert if table exists
     await db.query(
-      `INSERT INTO inquiries (rfq_number, name, email, phone, company, brand, model, message, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [rfqId, normalizedName, normalizedEmail || null, normalizedPhone || null, company, brand, model, inquiryMessage, "new"]
+      `INSERT INTO inquiries (
+         rfq_number, name, email, phone, company, brand, model, part_name,
+         quantity, urgency, destination_country, attachment_url, message, status
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+      [
+        rfqId,
+        normalizedName,
+        normalizedEmail || null,
+        normalizedPhone || null,
+        company || null,
+        brand || null,
+        model || null,
+        part_name || null,
+        inquiryRecord.quantity,
+        urgency || null,
+        req.body.destination_country || null,
+        attachment_url || null,
+        inquiryMessage,
+        "new",
+      ]
     );
     console.log(`[DB] Successfully inserted inquiry ${rfqId} into database table inquiries`);
   } catch (err) {
@@ -204,4 +222,31 @@ export const listInquiries = asyncHandler(async (req, res) => {
     console.warn("Inquiries table is missing; returning development memory fallback records.");
   }
   res.json(memoryInquiries);
+});
+
+const INQUIRY_STATUSES = new Set([
+  "new",
+  "reviewing",
+  "quoted",
+  "dispatched",
+  "completed",
+  "cancelled",
+]);
+
+export const updateInquiryStatus = asyncHandler(async (req, res) => {
+  const { status } = req.body;
+  const normalizedStatus = typeof status === "string" ? status.trim().toLowerCase() : "";
+  if (!INQUIRY_STATUSES.has(normalizedStatus)) {
+    throw new ApiError(400, `status must be one of: ${[...INQUIRY_STATUSES].join(", ")}`);
+  }
+
+  const result = await db.query(
+    `UPDATE inquiries
+     SET status = $1, updated_at = CURRENT_TIMESTAMP
+     WHERE id = $2
+     RETURNING *`,
+    [normalizedStatus, req.params.id]
+  );
+  if (!result.rows[0]) throw new ApiError(404, "Inquiry not found.");
+  res.json(result.rows[0]);
 });

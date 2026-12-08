@@ -14,7 +14,7 @@ export default function Footer() {
           <div className="footer-col">
             <h4>{siteConfig.name}</h4>
             <p>
-              Efforts Engineers - Engineering Excellence Since 1986. Delivering Industrial Automation &amp; Engineering Solutions Since 1986.
+              Compressor spare-parts sourcing and service coordination for industrial refrigeration, cold-chain, marine HVAC, and process-gas applications.
             </p>
             <div style={{ marginTop: "16px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
               <span className="badge badge-in-stock" style={{ background: "#1e293b", color: "#38bdf8", border: "1px solid #334155" }}>
