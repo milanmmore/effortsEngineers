@@ -231,13 +231,24 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     );
   }
 
-  if (!process.env.FORMSUBMIT_TOKEN?.trim()) {
+  const isStaging = process.env.APP_ENV?.trim().toLowerCase() === "staging";
+  const emailToken = isStaging
+    ? process.env.STAGING_FORMSUBMIT_TOKEN?.trim()
+    : process.env.FORMSUBMIT_TOKEN?.trim();
+  const missingStagingEmailConfig =
+    isStaging &&
+    (!process.env.STAGING_EMAIL_TO?.trim() ||
+      !process.env.STAGING_EMAIL_ALLOWLIST?.trim() ||
+      process.env.FORMSUBMIT_TOKEN?.trim());
+  if (!emailToken || missingStagingEmailConfig) {
     if (process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT) {
-      console.warn(
-        "⚠️  [EMAIL WARNING] FORMSUBMIT_TOKEN is not set in backend environment variables.\n" +
+      const emailWarning = isStaging
+        ? "⚠️  [EMAIL WARNING] Staging email configuration is incomplete.\n" +
+          "   Set STAGING_FORMSUBMIT_TOKEN, STAGING_EMAIL_TO, and STAGING_EMAIL_ALLOWLIST; remove FORMSUBMIT_TOKEN."
+        : "⚠️  [EMAIL WARNING] FORMSUBMIT_TOKEN is not set in backend environment variables.\n" +
           "   Email notifications for enquiries, warranty claims, and password resets will not be delivered.\n" +
-          "   Set FORMSUBMIT_TOKEN in Railway backend service variables."
-      );
+          "   Set FORMSUBMIT_TOKEN in Railway backend service variables.";
+      console.warn(emailWarning);
     }
   }
 
