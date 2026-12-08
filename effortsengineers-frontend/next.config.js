@@ -2,6 +2,9 @@
 const isIndexingEnabled = process.env.ALLOW_INDEXING === 'true';
 
 const nextConfig = {
+  turbopack: {
+    root: __dirname,
+  },
   images: {
     unoptimized: true,
   },
