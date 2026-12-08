@@ -32,43 +32,50 @@ jobs:
         working-directory: effortsengineers-backend
         run: npm run test:mock
 
-  pr-and-merge:
-    # Only for feature branches after tests pass
+   pr-and-merge:
     needs: test
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      COMMIT_MSG: ${{ github.event.head_commit.message }}
     steps:
-      - name: Create PR if none exists
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
+      - name: Create PR if needed
+        id: pr
         run: |
           BRANCH="${GITHUB_REF_NAME}"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+          # Branch may have been deleted by an earlier queued run
+          if ! gh api "repos/$GITHUB_REPOSITORY/branches/$BRANCH" >/dev/null 2>&1; then
+            echo "Branch $BRANCH no longer exists, skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          # Nothing new compared to main
+          AHEAD=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$BRANCH" --jq .ahead_by)
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "No commits ahead of main, skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
           EXISTING=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
           if [ -z "$EXISTING" ]; then
-            TITLE=$(echo "$COMMIT_MSG" | head -n1)
-            gh pr create \
-              --repo "$GITHUB_REPOSITORY" \
-              --base main \
-              --head "$BRANCH" \
-              --title "$TITLE" \
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "$(echo "$COMMIT_MSG" | head -n1)" \
               --body "Auto-created from push to $BRANCH"
           fi
 
       - name: Merge PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: steps.pr.outputs.skip != 'true'
         run: |
-          gh pr merge "${GITHUB_REF_NAME}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --squash
+          gh pr merge "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY" --merge
 
-      - name: Delete branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Delete branch (feature branches only)
+        if: steps.pr.outputs.skip != 'true' && github.ref_name != 'phase2-dev'
         run: |
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/${GITHUB_REF_NAME}" || true
-
+          
   deploy:
     # Runs after tests and PR merge, or after tests on a direct push to main
     needs: [test, pr-and-merge]
