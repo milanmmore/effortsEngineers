@@ -32,7 +32,7 @@ jobs:
         working-directory: effortsengineers-backend
         run: npm run test:mock
 
-   pr-and-merge:
+  pr-and-merge:
     needs: test
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -75,7 +75,7 @@ jobs:
         if: steps.pr.outputs.skip != 'true' && github.ref_name != 'phase2-dev'
         run: |
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/${GITHUB_REF_NAME}" || true
-          
+
   deploy:
     # Runs after tests and PR merge, or after tests on a direct push to main
     needs: [test, pr-and-merge]
