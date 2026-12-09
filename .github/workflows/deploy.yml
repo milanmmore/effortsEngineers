@@ -81,6 +81,10 @@ jobs:
     if: github.ref == 'refs/heads/phase2-dev'
     runs-on: ubuntu-latest
     environment: staging
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      BACKEND_SERVICE: ${{ vars.RAILWAY_BACKEND_SERVICE_ID || '8428c00f-2080-40c3-af8a-59c2bade8f06' }}
+      FRONTEND_SERVICE: ${{ vars.RAILWAY_FRONTEND_SERVICE_ID || '35e4daf6-e51b-4d17-902a-4f9ed33757c4' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -88,28 +92,35 @@ jobs:
         with:
           node-version: 24.13.0
 
+      - name: Check Railway token
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::error::RAILWAY_TOKEN is empty. Add it under Settings > Environments > staging > Environment secrets."
+            exit 1
+          fi
+
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
       - name: Deploy backend (staging)
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
           railway up ./effortsengineers-backend \
-            --service "${{ vars.RAILWAY_BACKEND_SERVICE_ID }}" --ci
+            --service "$BACKEND_SERVICE" --ci
 
       - name: Deploy frontend (staging)
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
           railway up ./effortsengineers-frontend \
-            --service "${{ vars.RAILWAY_FRONTEND_SERVICE_ID }}" --ci
+            --service "$FRONTEND_SERVICE" --ci
 
   deploy-production:
     needs: [test, pr-and-merge]
     if: always() && needs.test.result == 'success' && (needs.pr-and-merge.result == 'success' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     environment: production
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      BACKEND_SERVICE: ${{ vars.RAILWAY_BACKEND_SERVICE_ID || '8428c00f-2080-40c3-af8a-59c2bade8f06' }}
+      FRONTEND_SERVICE: ${{ vars.RAILWAY_FRONTEND_SERVICE_ID || '35e4daf6-e51b-4d17-902a-4f9ed33757c4' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,19 +130,22 @@ jobs:
         with:
           node-version: 24.13.0
 
+      - name: Check Railway token
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::error::RAILWAY_TOKEN is empty. Add it under Settings > Environments > production > Environment secrets."
+            exit 1
+          fi
+
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
       - name: Deploy backend (production)
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
           railway up ./effortsengineers-backend \
-            --service "${{ vars.RAILWAY_BACKEND_SERVICE_ID }}" --ci
+            --service "$BACKEND_SERVICE" --ci
 
       - name: Deploy frontend (production)
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
           railway up ./effortsengineers-frontend \
-            --service "${{ vars.RAILWAY_FRONTEND_SERVICE_ID }}" --ci
+            --service "$FRONTEND_SERVICE" --ci
