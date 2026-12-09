@@ -76,70 +76,62 @@ jobs:
         run: |
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/${GITHUB_REF_NAME}" || true
 
-  deploy:
-    # Runs after tests and PR merge, or after tests on a direct push to main
-    needs: [test, pr-and-merge]
-    if: always() && needs.test.result == 'success' && (needs.pr-and-merge.result == 'success' || github.ref == 'refs/heads/main')
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/phase2-dev'
     runs-on: ubuntu-latest
+    environment: staging
     steps:
-      - name: Check out main branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24.13.0
-
-      - name: Install backend dependencies
-        working-directory: effortsengineers-backend
-        run: npm ci
-
-      - name: Run backend mock tests (CI gate)
-        working-directory: effortsengineers-backend
-        run: npm run test:mock
 
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
-      - name: Validate Railway deployment configuration
+      - name: Deploy backend (staging)
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID || '2143527b-0101-4e75-808d-37b973a20c9b' }}
-          RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID || '1c1d619c-4f2f-4ce7-9f47-b1e6c3d4e813' }}
-          RAILWAY_BACKEND_SERVICE_ID: ${{ vars.RAILWAY_BACKEND_SERVICE_ID || '8428c00f-2080-40c3-af8a-59c2bade8f06' }}
-          RAILWAY_FRONTEND_SERVICE_ID: ${{ vars.RAILWAY_FRONTEND_SERVICE_ID || '35e4daf6-e51b-4d17-902a-4f9ed33757c4' }}
-        run: |
-          for name in RAILWAY_TOKEN RAILWAY_PROJECT_ID RAILWAY_ENVIRONMENT_ID RAILWAY_BACKEND_SERVICE_ID RAILWAY_FRONTEND_SERVICE_ID; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Required Railway setting $name is not configured."
-              exit 1
-            fi
-          done
-
-      - name: Deploy backend to Railway
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID || '2143527b-0101-4e75-808d-37b973a20c9b' }}
-          RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID || '1c1d619c-4f2f-4ce7-9f47-b1e6c3d4e813' }}
-          RAILWAY_BACKEND_SERVICE_ID: ${{ vars.RAILWAY_BACKEND_SERVICE_ID || '8428c00f-2080-40c3-af8a-59c2bade8f06' }}
         run: |
           railway up ./effortsengineers-backend \
-            --service "$RAILWAY_BACKEND_SERVICE_ID" \
-            --environment "$RAILWAY_ENVIRONMENT_ID" \
-            --project "$RAILWAY_PROJECT_ID" \
-            --ci
+            --service "${{ vars.RAILWAY_BACKEND_SERVICE_ID }}" --ci
 
-      - name: Deploy frontend to Railway
+      - name: Deploy frontend (staging)
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID || '2143527b-0101-4e75-808d-37b973a20c9b' }}
-          RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID || '1c1d619c-4f2f-4ce7-9f47-b1e6c3d4e813' }}
-          RAILWAY_FRONTEND_SERVICE_ID: ${{ vars.RAILWAY_FRONTEND_SERVICE_ID || '35e4daf6-e51b-4d17-902a-4f9ed33757c4' }}
         run: |
           railway up ./effortsengineers-frontend \
-            --service "$RAILWAY_FRONTEND_SERVICE_ID" \
-            --environment "$RAILWAY_ENVIRONMENT_ID" \
-            --project "$RAILWAY_PROJECT_ID" \
-            --ci
+            --service "${{ vars.RAILWAY_FRONTEND_SERVICE_ID }}" --ci
+
+  deploy-production:
+    needs: [test, pr-and-merge]
+    if: always() && needs.test.result == 'success' && (needs.pr-and-merge.result == 'success' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+
+      - name: Install Railway CLI
+        run: npm install --global @railway/cli
+
+      - name: Deploy backend (production)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          railway up ./effortsengineers-backend \
+            --service "${{ vars.RAILWAY_BACKEND_SERVICE_ID }}" --ci
+
+      - name: Deploy frontend (production)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          railway up ./effortsengineers-frontend \
+            --service "${{ vars.RAILWAY_FRONTEND_SERVICE_ID }}" --ci
