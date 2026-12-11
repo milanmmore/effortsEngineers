@@ -102,9 +102,11 @@ jobs:
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
+
       - name: Deploy backend (staging)
         run: |
           railway up ./effortsengineers-backend \
+            --path-as-root \
             --service "$BACKEND_SERVICE" --ci
 
       - name: Deploy frontend (staging)
@@ -140,9 +142,10 @@ jobs:
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
-      - name: Deploy backend (production)
+      - name: Deploy backend (production) with path as root
         run: |
           railway up ./effortsengineers-backend \
+            --path-as-root \
             --service "$BACKEND_SERVICE" --ci
 
       - name: Deploy frontend (production)
