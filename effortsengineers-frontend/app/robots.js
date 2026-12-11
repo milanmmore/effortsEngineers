@@ -10,7 +10,14 @@ export default function robots() {
           allow: "/",
           disallow: ["/admin", "/admin/", "/client", "/client/", "/auth", "/auth/", "/api", "/api/"],
         }
-      : { userAgent: "*", disallow: "/" },
+      : [
+          {
+            userAgent: "Claude-User",
+            allow: "/",
+            disallow: ["/admin", "/client", "/auth", "/api"],
+          },
+          { userAgent: "*", disallow: "/" },
+        ],
     ...(IS_INDEXING_ENABLED && {
       sitemap: new URL("/sitemap.xml", SITE_ORIGIN).toString(),
     }),
