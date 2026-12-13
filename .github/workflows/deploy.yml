@@ -102,17 +102,18 @@ jobs:
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
-
-      - name: Deploy backend (staging)
-        run: |
-          railway up ./effortsengineers-backend \
-            --service "$BACKEND_SERVICE" --ci
-
       - name: Deploy frontend (staging)
         run: |
           railway up ./effortsengineers-frontend \
+            --path-as-root \
             --service "$FRONTEND_SERVICE" --ci
-
+          echo "Frontend deployed to staging with path as root."  
+        
+      - name: Deploy backend (staging)
+        run: |
+          railway up ./effortsengineers-backend \
+            --path-as-root \
+            --service "$BACKEND_SERVICE" --ci
   deploy-production:
     needs: [test, pr-and-merge]
     if: always() && needs.test.result == 'success' && (needs.pr-and-merge.result == 'success' || github.ref == 'refs/heads/main')
@@ -141,12 +142,13 @@ jobs:
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
-      - name: Deploy backend (production)
-        run: |
-          railway up ./effortsengineers-backend \
-            --service "$BACKEND_SERVICE" --ci
-
       - name: Deploy frontend (production)
         run: |
           railway up ./effortsengineers-frontend \
             --service "$FRONTEND_SERVICE" --ci
+
+      - name: Deploy backend (production) with path as root
+        run: |
+          railway up ./effortsengineers-backend \
+            --path-as-root \
+            --service "$BACKEND_SERVICE" --ci
