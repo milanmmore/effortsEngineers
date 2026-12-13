@@ -142,7 +142,7 @@ jobs:
       - name: Install Railway CLI
         run: npm install --global @railway/cli
 
-      - name: Deploy frontend (production)
+      - name: Deploy frontend (production) 
         run: |
           railway up ./effortsengineers-frontend \
             --service "$FRONTEND_SERVICE" --ci
