@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import API from "@/lib/axiosClient";
 
 const QUEUE_CONFIG = {
@@ -25,7 +25,12 @@ const QUEUE_CONFIG = {
     description: "Review warranty claims against the applicable order terms.",
     statuses: ["new", "reviewing", "approved", "rejected", "closed"],
     reference: (record) => record.claim_number || record.id,
-    summary: (record) => [record.invoice_reference, record.part, record.serial].filter(Boolean).join(" · "),
+    summary: (record) => [
+      record.invoice_reference,
+      record.part,
+      record.serial,
+      record.running_hours ? `Running hours: ${record.running_hours}` : "",
+    ].filter(Boolean).join(" · "),
   },
 };
 
@@ -115,9 +120,24 @@ export default function AdminCaseQueue({ type }) {
               {record.phone && <div><a href={`tel:${record.phone}`}>{record.phone}</a></div>}
               {record.message && <p style={{ whiteSpace: "pre-wrap" }}>{record.message}</p>}
               {record.issue && <p style={{ whiteSpace: "pre-wrap" }}>{record.issue}</p>}
-              {record.attachment_url && (
-                <p><a href={record.attachment_url} target="_blank" rel="noreferrer">View attachment</a></p>
-              )}
+              {(() => {
+                const attachments = [
+                  ...(Array.isArray(record.attachment_urls) ? record.attachment_urls : []),
+                  ...(record.attachment_url ? [record.attachment_url] : []),
+                ].filter((url, idx, list) => typeof url === "string" && url && list.indexOf(url) === idx);
+                return attachments.length > 0 ? (
+                  <p>
+                    {attachments.map((url, idx) => (
+                      <React.Fragment key={url}>
+                        {idx > 0 && " · "}
+                        <a href={url} target="_blank" rel="noreferrer">
+                          View attachment{attachments.length > 1 ? ` ${idx + 1}` : ""}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                  </p>
+                ) : null;
+              })()}
               <small style={{ color: "var(--text-muted)" }}>
                 Received: {record.created_at ? new Date(record.created_at).toLocaleString() : "Date not recorded"}
               </small>

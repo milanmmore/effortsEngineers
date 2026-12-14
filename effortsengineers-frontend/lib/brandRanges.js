@@ -56,26 +56,31 @@ export function buildBrandRanges(catalogRanges) {
     if (compatibleModels) ranges.add(`Compatible models: ${compatibleModels}`);
   }
 
-  for (const { brand, ranges } of brands.values()) {
+  for (const { ranges } of brands.values()) {
     if (ranges.size === 0) {
       ranges.add("Catalog listings are available; series and compatible models are not specified.");
     }
   }
 
-  for (const brand of BRANDS_WITHOUT_CATALOG_ITEMS) {
-    const key = brand.toLocaleLowerCase();
-    if (!brands.has(key)) {
-      const fallbackRanges = SOURCED_BRAND_RANGES[brand] || [
-        "Sourced through our supplier network. Contact us with compressor nameplate, drawing, or sample part reference.",
-      ];
-      brands.set(key, {
-        brand,
-        ranges: new Set(fallbackRanges),
-      });
-    }
-  }
-
   return [...brands.values()]
     .map(({ brand, ranges }) => ({ brand, ranges: [...ranges] }))
+    .sort((left, right) => left.brand.localeCompare(right.brand));
+}
+
+export function buildSourcedBrandRanges(catalogRanges = []) {
+  const catalogBrandKeys = new Set(
+    catalogRanges
+      .map((item) => (typeof item?.brand === "string" ? item.brand.trim().toLocaleLowerCase() : ""))
+      .filter(Boolean)
+  );
+
+  return BRANDS_WITHOUT_CATALOG_ITEMS
+    .filter((brand) => !catalogBrandKeys.has(brand.toLocaleLowerCase()))
+    .map((brand) => ({
+      brand,
+      ranges: SOURCED_BRAND_RANGES[brand] || [
+        "Sourced through our supplier network. Contact us with compressor nameplate, drawing, or sample part reference.",
+      ],
+    }))
     .sort((left, right) => left.brand.localeCompare(right.brand));
 }

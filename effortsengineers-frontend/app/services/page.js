@@ -137,15 +137,15 @@ export default function ServicesPage() {
           {coordinationExamples.map((example) => (
             <div
               key={example.id}
+              className="responsive-split-grid--even"
               style={{
                 background: "white",
                 border: "1px solid var(--line)",
                 borderRadius: "16px",
-                padding: "35px",
+                padding: "clamp(22px, 4vw, 35px)",
                 boxShadow: "var(--shadow-sm)",
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "35px",
+                gap: "24px",
+                alignItems: "start",
               }}
             >
               <div>

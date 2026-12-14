@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createApiUrl } from "@/lib/apiBaseUrl";
 import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
+import { getProductDetailTitle } from "@/lib/catalogProducts";
 import ProductDetailClient from "./ProductDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +26,10 @@ export async function generateMetadata({ params }) {
       };
     }
     const product = await response.json();
-    const displayName = product.brand &&
-      product.name.toLowerCase().startsWith(product.brand.toLowerCase())
-      ? product.name
-      : `${product.brand ? `${product.brand} ` : ""}${product.name}`;
+    const displayName = getProductDetailTitle(product);
     const title = `${displayName} | Efforts Engineers`;
     const description = product.description ||
-      `${product.brand ? `${product.brand} ` : ""}${product.name} compressor spare part. Compatibility, availability, pricing, and dispatch are confirmed per enquiry.`;
+      `${displayName} compressor spare part. Compatibility, availability, pricing, and dispatch are confirmed per enquiry.`;
     const canonical = new URL(`/products/${id}`, SITE_ORIGIN).toString();
     let socialImage;
     if (product.image_url && !/\/components\.jpeg(?:[?#]|$)/i.test(product.image_url)) {
@@ -85,10 +83,11 @@ export default async function ProductDetailPage({ params }) {
   }
 
   const product = await response.json();
+  const displayName = getProductDetailTitle(product);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
+    name: displayName,
     description: product.description || undefined,
     category: product.category || undefined,
     brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,

@@ -191,7 +191,7 @@ export const NAV_ITEMS: NavItem[] = [
         icon: "box",
       },
       {
-        title: "Services & Projects",
+        title: "Compressor Services & Coordination",
         href: "/services",
         desc: "Service coordination through external partners",
         icon: "settings",
@@ -276,7 +276,7 @@ export const ENQUIRY_BRANDS: BrandItem[] = [
 // ---------------------------------------------------------------------------
 export const FOOTER_QUICK_LINKS = [
   { href: "/products", label: "Product Catalog" },
-  { href: "/services", label: "Consultancy & Industrial Projects" },
+  { href: "/services", label: "Compressor Services & Coordination" },
   { href: "/global-reach", label: "Global Reach & Logistics" },
   { href: "/global-reach#certificates", label: "Request Order Documentation" },
   { href: "/warranty", label: "Warranty Terms & Support" },

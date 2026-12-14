@@ -55,13 +55,13 @@ export default function HomePageClient({ brandRangesSection }) {
       icon: "bolt",
     },
     {
-      title: "Quality-Focused Approach",
-      description: "Solutions designed and executed using proven engineering practices.",
+      title: "Coordinated Sourcing",
+      description: "Parts sourcing and technical enquiries coordinated with vetted suppliers and specialist partners.",
       icon: "shield",
     },
     {
       title: "Customer-Centric Service",
-      description: "Committed support throughout the project lifecycle.",
+      description: "Responsive communication from enquiry and part identification through dispatch.",
       icon: "settings",
     },
   ];
@@ -77,7 +77,7 @@ export default function HomePageClient({ brandRangesSection }) {
               <span>★</span> {SITE_CONFIG.tagline}
             </div>
             <h1 className="hero-title">
-              Engineering Excellence <span>Since 1986</span>
+              Industrial Compressor Spare Parts <span>Since 1986</span>
             </h1>
             <p style={{ fontSize: "1.18rem", fontWeight: 600, color: "var(--amber)", marginBottom: "14px", lineHeight: 1.45 }}>
               Replacement spare parts and coordinated overhaul support for industrial compressors.
@@ -110,7 +110,7 @@ export default function HomePageClient({ brandRangesSection }) {
               </div>
               <div className="hero-stat-item">
                 <dt style={{ fontSize: "1.02rem", lineHeight: 1.25 }}>Customer Focused</dt>
-                <dd style={{ textTransform: "none", letterSpacing: "normal", fontSize: "0.78rem" }}>Reliable Project Delivery</dd>
+                <dd style={{ textTransform: "none", letterSpacing: "normal", fontSize: "0.78rem" }}>Coordinated Sourcing &amp; Dispatch</dd>
               </div>
             </dl>
           </div>
@@ -157,7 +157,7 @@ export default function HomePageClient({ brandRangesSection }) {
           <span className="eyebrow">Proven Engineering Heritage</span>
           <h2 className="section-title"><b>Why Industries Trust</b> Efforts Engineers</h2>
           <p className="section-desc">
-            Partnering with manufacturing, process, and industrial facilities with reliable and technology-driven engineering solutions.
+            Supporting manufacturing, process, and industrial facilities with compressor spare-parts sourcing and service coordination.
           </p>
           <div className="separator-line" />
         </div>
@@ -184,7 +184,7 @@ export default function HomePageClient({ brandRangesSection }) {
           <div className="separator-line" />
         </div>
 
-        <div className="services-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", marginBottom: "40px" }}>
+        <div className="services-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", marginBottom: "40px" }}>
           {servicesList.map((service, idx) => (
             <div
               key={idx}
@@ -214,7 +214,7 @@ export default function HomePageClient({ brandRangesSection }) {
 
         <div style={{ textAlign: "center" }}>
           <Link href="/services" className="btn btn-outline">
-            View All Services &amp; Projects →
+            View Compressor Services &amp; Coordination →
           </Link>
         </div>
       </section>

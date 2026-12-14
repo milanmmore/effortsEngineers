@@ -71,7 +71,7 @@ export default function GlobalReachPage() {
       </section>
 
       {/* Packaging & Sea-Worthy Preservation Standards */}
-      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px", marginBottom: "60px", alignItems: "center" }}>
+      <section className="responsive-split-grid--even" style={{ marginBottom: "60px" }}>
         <div>
           <span className="eyebrow">Export Preservation Options</span>
           <h2 style={{ fontSize: "1.8rem", marginBottom: "16px" }}>Export Preservation & Heavy-Duty Crating</h2>

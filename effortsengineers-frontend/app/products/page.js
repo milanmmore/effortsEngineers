@@ -4,6 +4,7 @@ import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 import { createApiUrl } from "@/lib/apiBaseUrl";
 import SITE_CONFIG from "@/config/site";
 import { getServerBrandRanges } from "@/lib/serverBrandRanges";
+import { getProductCardTitle } from "@/lib/catalogProducts";
 
 export const dynamic = "force-dynamic";
 
@@ -40,15 +41,6 @@ async function fetchJson(url) {
     throw new Error(`Catalog API returned ${response.status}.`);
   }
   return response.json();
-}
-
-function getProductDisplayName(product) {
-  let name = product.name.trim();
-  for (const prefix of [product.brand, product.series].filter(Boolean)) {
-    const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    name = name.replace(new RegExp(`^${escapedPrefix}\\s*[-–—:]\\s*`, "i"), "");
-  }
-  return name || product.name;
 }
 
 export default async function ProductsPage({ searchParams }) {
@@ -113,7 +105,7 @@ export default async function ProductsPage({ searchParams }) {
           item: {
             "@type": "Product",
             url: new URL(`/products/${product.id}`, SITE_ORIGIN).toString(),
-            name: getProductDisplayName(product),
+            name: getProductCardTitle(product),
             description: product.description || undefined,
             category: product.category || undefined,
             brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
@@ -147,6 +139,7 @@ export default async function ProductsPage({ searchParams }) {
         title={<><b>Browse Parts</b> by Brand and Model Family</>}
         description="Model series and compatible models are shown from catalog listings. Compatibility, specifications, availability, and pricing are confirmed for each enquiry."
         brandRanges={brandRangesResult.brandRanges}
+        sourcedBrandRanges={brandRangesResult.sourcedBrandRanges}
         loadError={brandRangesResult.loadError}
       />
     </>

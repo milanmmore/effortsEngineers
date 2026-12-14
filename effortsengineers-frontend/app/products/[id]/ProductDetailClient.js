@@ -4,10 +4,11 @@ import { useContext } from "react";
 import Link from "next/link";
 import { QuoteContext } from "@/context/QuoteContext";
 import ProductImage from "@/components/ProductImage";
-import { normalizeCatalogProducts } from "@/lib/catalogProducts";
+import { getProductDetailTitle, normalizeCatalogProducts } from "@/lib/catalogProducts";
 
 export default function ProductDetailClient({ product: rawProduct }) {
   const product = normalizeCatalogProducts([rawProduct])[0];
+  const displayTitle = getProductDetailTitle(product);
   const { addItem } = useContext(QuoteContext);
   const details = [
     ["Brand", product.brand],
@@ -32,7 +33,7 @@ export default function ProductDetailClient({ product: rawProduct }) {
         </div>
         <div>
           <span className="eyebrow">{product.brand || "Compressor spare part"}</span>
-          <h1 id="product-detail-title" className="section-title">{product.name}</h1>
+          <h1 id="product-detail-title" className="section-title">{displayTitle}</h1>
           {product.description && <p className="section-desc">{product.description}</p>}
           {details.length > 0 && (
             <dl className="product-detail-list">

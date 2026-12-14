@@ -3,20 +3,11 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import Link from "next/link";
 import { QuoteContext } from "@/context/QuoteContext";
 import API from "@/lib/axiosClient";
-import { normalizeCatalogProducts } from "@/lib/catalogProducts";
+import { getProductCardTitle, normalizeCatalogProducts } from "@/lib/catalogProducts";
 import { CONTACT_CONFIG } from "@/config/contactConfig";
 import SITE_CONFIG from "@/config/site";
 import EnquiryForm from "@/components/EnquiryForm";
 import ProductImage from "@/components/ProductImage";
-
-function getProductDisplayName(item) {
-  let name = item.name.trim();
-  for (const prefix of [item.brand, item.series].filter(Boolean)) {
-    const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    name = name.replace(new RegExp(`^${escapedPrefix}\\s*[-–—:]\\s*`, "i"), "");
-  }
-  return name || item.name;
-}
 
 const ADDITIONAL_PRODUCT_CATEGORIES = [
   {
@@ -309,7 +300,7 @@ function ProductsContent({
                 <ProductImage
                   src={item.image}
                   alt={item.alt_text || item.name}
-                  label={item.category || getProductDisplayName(item)}
+                  label={item.category || getProductCardTitle(item)}
                   category={item.category}
                 />
                 {item.has_explicit_stock ? (
@@ -327,7 +318,7 @@ function ProductsContent({
                 {item.part_number && (
                   <span className="product-oem-no">PART NO: {item.part_number}</span>
                 )}
-                <h3><Link href={`/products/${item.id}`}>{getProductDisplayName(item)}</Link></h3>
+                <h3><Link href={`/products/${item.id}`}>{getProductCardTitle(item)}</Link></h3>
                 {item.description && <p>{item.description}</p>}
                 {(item.series || item.category || item.compatible_models || item.material_size) && (
                   <dl style={{ margin: "0 0 16px", fontSize: "0.85rem" }}>

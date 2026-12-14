@@ -5,6 +5,7 @@ import ApiError from "../utils/ApiError.js";
 import { sendEmailNotification } from "../utils/emailNotification.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_WARRANTY_ATTACHMENTS = 5;
 const ATTACHMENT_PATTERN =
   /^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|jpeg|png|webp|heic|heif|pdf|dwg)$/i;
 
@@ -17,8 +18,10 @@ export const createWarrantyClaim = asyncHandler(async (req, res) => {
     invoice_reference,
     part,
     serial,
+    running_hours,
     issue,
     attachment_url,
+    attachment_urls,
     website,
   } = req.body;
 
@@ -39,6 +42,7 @@ export const createWarrantyClaim = asyncHandler(async (req, res) => {
     invoice_reference.trim().length > 120 ||
     (part && (typeof part !== "string" || part.length > 160)) ||
     (serial && (typeof serial !== "string" || serial.length > 120)) ||
+    (running_hours && (typeof running_hours !== "string" || running_hours.length > 120)) ||
     typeof issue !== "string" ||
     !issue.trim() ||
     issue.trim().length > 3000
@@ -46,15 +50,37 @@ export const createWarrantyClaim = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Provide valid contact details, an invoice or quotation number, and an issue description.");
   }
 
-  if (attachment_url && !ATTACHMENT_PATTERN.test(attachment_url)) {
+  if (attachment_url && (typeof attachment_url !== "string" || !ATTACHMENT_PATTERN.test(attachment_url))) {
     throw new ApiError(400, "Attachment URL must reference an uploaded file.");
   }
+
+  if (attachment_urls !== undefined && !Array.isArray(attachment_urls)) {
+    throw new ApiError(400, "attachment_urls must be a list of uploaded file URLs.");
+  }
+
+  const normalizedAttachments = [
+    ...(Array.isArray(attachment_urls) ? attachment_urls : []),
+    ...(attachment_url ? [attachment_url] : []),
+  ]
+    .filter((url) => typeof url === "string" && url.trim())
+    .map((url) => url.trim());
+
+  const uniqueAttachments = [...new Set(normalizedAttachments)];
+  if (uniqueAttachments.length > MAX_WARRANTY_ATTACHMENTS) {
+    throw new ApiError(400, `Attach at most ${MAX_WARRANTY_ATTACHMENTS} files per warranty claim.`);
+  }
+  if (uniqueAttachments.some((url) => !ATTACHMENT_PATTERN.test(url))) {
+    throw new ApiError(400, "All attachment URLs must reference uploaded files.");
+  }
+
+  const primaryAttachment = uniqueAttachments[0] || null;
+  const normalizedRunningHours = running_hours?.trim() || null;
 
   const claimNumber = `EE-WC-${randomUUID().split("-")[0].toUpperCase()}`;
   const result = await db.query(
     `INSERT INTO warranty_claims
-      (claim_number, name, company, email, phone, invoice_reference, part, serial, issue, attachment_url)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      (claim_number, name, company, email, phone, invoice_reference, part, serial, running_hours, issue, attachment_url, attachment_urls)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)
      RETURNING id, claim_number, status, created_at`,
     [
       claimNumber,
@@ -65,8 +91,10 @@ export const createWarrantyClaim = asyncHandler(async (req, res) => {
       invoice_reference.trim(),
       part?.trim() || null,
       serial?.trim() || null,
+      normalizedRunningHours,
       issue.trim(),
-      attachment_url || null,
+      primaryAttachment,
+      JSON.stringify(uniqueAttachments),
     ]
   );
   const claim = result.rows[0];
@@ -83,8 +111,9 @@ export const createWarrantyClaim = asyncHandler(async (req, res) => {
       invoice_or_quotation_number: invoice_reference.trim(),
       part: part?.trim() || "Not provided",
       serial: serial?.trim() || "Not provided",
+      running_hours: normalizedRunningHours || "Not provided",
       issue: issue.trim(),
-      attached_file: attachment_url || "None",
+      attached_files: uniqueAttachments.length ? uniqueAttachments.join(", ") : "None",
     },
   });
 

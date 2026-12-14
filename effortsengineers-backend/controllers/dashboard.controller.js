@@ -157,7 +157,7 @@ export const getSalesForecast = asyncHandler(async (req, res) => {
       conversionRate < 30
         ? "Follow up on pending formal RFQs to increase order conversions."
         : "Strong quotation-to-order conversion rate maintained.",
-      "Procurement lead time for imported OEM parts: plan 3-4 weeks in advance.",
+      "Procurement lead time for imported replacement parts: plan 3-4 weeks in advance.",
     ],
   });
 });

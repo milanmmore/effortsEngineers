@@ -182,7 +182,7 @@ export const createInquiry = asyncHandler(async (req, res) => {
     reference: rfqId,
     data: {
       Greeting: "Hello, we received a compressor parts enquiry:",
-      "Customer / Plant Name": name,
+      "Customer / Plant Name": normalizedName,
       reference: rfqId,
       company: inquiryRecord.company,
       email: inquiryRecord.email,
@@ -192,6 +192,7 @@ export const createInquiry = asyncHandler(async (req, res) => {
       part_name: inquiryRecord.part_name,
       quantity: inquiryRecord.quantity,
       urgency: inquiryRecord.urgency,
+      destination_country: req.body.destination_country?.trim() || "Not specified",
       message: inquiryMessage || "No additional notes provided.",
       attached_file: attachment_url || "None",
       "Submission Time": inquiryRecord.created_at,

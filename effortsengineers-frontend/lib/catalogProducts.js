@@ -1,5 +1,40 @@
 import { cleanRangeValue } from "@/lib/brandRanges";
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Title for catalog cards where brand and series are displayed separately.
+ */
+export function getProductCardTitle(product) {
+  let name = String(product?.name || "").trim();
+  for (const prefix of [product?.brand, product?.series].filter(Boolean)) {
+    name = name.replace(new RegExp(`^${escapeRegex(prefix)}\\s*[-–—:]\\s*`, "i"), "");
+  }
+  return name || String(product?.name || "").trim();
+}
+
+/**
+ * Deduplicated title for product detail headings, metadata, and structured data.
+ */
+export function getProductDetailTitle(product) {
+  const rawName = cleanRangeValue(String(product?.name || "")) || String(product?.name || "").trim();
+  const brand = String(product?.brand || "").trim();
+  if (!brand) return rawName;
+
+  const brandPattern = new RegExp(`^${escapeRegex(brand)}\\b`, "i");
+  const strippedBrandPrefix = rawName
+    .replace(new RegExp(`^${escapeRegex(brand)}\\s*[-–—:]\\s*`, "i"), "")
+    .trim();
+
+  if (strippedBrandPrefix && brandPattern.test(strippedBrandPrefix)) {
+    return strippedBrandPrefix;
+  }
+
+  return brandPattern.test(rawName) ? rawName : `${brand} ${rawName}`.trim();
+}
+
 export function normalizeCatalogProducts(data) {
   if (!Array.isArray(data)) {
     throw new Error("Catalog response was not a product list.");
