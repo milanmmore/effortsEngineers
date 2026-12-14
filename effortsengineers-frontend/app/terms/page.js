@@ -64,7 +64,7 @@ export default function TermsPage() {
             Warranty coverage, eligibility, period, and remedies are product-specific and governed exclusively by the accepted quotation or invoice documents:
           </p>
           <ul style={{ paddingLeft: "24px", marginTop: "10px" }}>
-            <li>Where warranty applies, claims must be submitted in writing accompanied by the original invoice number, compressor operating logs, running hours, and clear photographs of the failed component.</li>
+            <li>Where warranty applies, claims must be submitted in writing accompanied by the original invoice number, clear photographs of the failed component, and, where applicable, compressor operating logs and running hours.</li>
             <li>Warranty does not cover normal wear and tear, improper lubrication, foreign particle contamination, liquid slugging, electrical imbalances, or incorrect installation.</li>
             <li>Our liability under warranty is strictly limited, at our discretion, to replacement of the defective component or credit of the purchase price.</li>
           </ul>

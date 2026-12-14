@@ -178,6 +178,8 @@ export async function ensureEssentialSchema() {
         ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
       ALTER TABLE warranty_claims
+        ADD COLUMN IF NOT EXISTS running_hours VARCHAR(120),
+        ADD COLUMN IF NOT EXISTS attachment_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
         ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
       DO $$

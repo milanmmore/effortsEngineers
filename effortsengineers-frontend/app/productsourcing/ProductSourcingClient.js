@@ -20,7 +20,7 @@ export default function ProductSourcingClient({ brandRangesSection }) {
         <div className="separator-line" />
       </div>
 
-      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "50px", alignItems: "center", marginBottom: "70px" }}>
+      <section className="responsive-split-grid--even" style={{ marginBottom: "70px" }}>
         <div>
           <span className="eyebrow" style={{ color: "var(--primary)" }}>Supplier & Manufacturing Partner Network</span>
           <h2 style={{ fontSize: "2rem", lineHeight: 1.2, marginBottom: "18px" }}>

@@ -67,7 +67,7 @@ export default function AboutPage() {
       </div>
 
       {/* Split Story Section */}
-      <section style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: "50px", alignItems: "center", marginBottom: "70px" }}>
+      <section className="responsive-split-grid" style={{ marginBottom: "70px" }}>
         <div>
           <span className="eyebrow" style={{ color: "var(--primary)" }}>Our Origins & Philosophy</span>
           <h2 style={{ fontSize: "2rem", lineHeight: 1.2, marginBottom: "18px" }}>
@@ -202,7 +202,7 @@ export default function AboutPage() {
       </section>
 
       {/* Quality Assurance Standards Box */}
-      <section style={{ background: "var(--navy)", color: "white", borderRadius: "16px", padding: "45px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px", alignItems: "center" }}>
+      <section className="responsive-split-grid--even" style={{ background: "var(--navy)", color: "white", borderRadius: "16px", padding: "clamp(24px, 4vw, 45px)" }}>
         <div>
           <span className="eyebrow" style={{ color: "#38bdf8" }}>Supplier &amp; Order-Specific Quality</span>
           <h2 style={{ color: "white", fontSize: "2rem", marginBottom: "16px" }}>

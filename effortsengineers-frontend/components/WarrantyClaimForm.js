@@ -6,6 +6,7 @@ import API from "@/lib/axiosClient";
 import HoneypotField from "@/components/HoneypotField";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_ATTACHMENTS = 5;
 const FILE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".pdf", ".dwg"]);
 const inputStyle = {
   width: "100%",
@@ -32,10 +33,11 @@ export default function WarrantyClaimForm() {
     invoice_reference: "",
     part: "",
     serial: "",
+    running_hours: "",
     issue: "",
     website: "",
   });
-  const [attachment, setAttachment] = useState(null);
+  const [attachments, setAttachments] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [claimNumber, setClaimNumber] = useState("");
@@ -45,23 +47,38 @@ export default function WarrantyClaimForm() {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
-  const selectAttachment = (event) => {
-    const file = event.target.files?.[0] || null;
+  const selectAttachments = (event) => {
+    const selectedFiles = Array.from(event.target.files || []);
     setError("");
-    const extension = file?.name.match(/\.[^.]+$/)?.[0].toLowerCase();
-    if (file && !FILE_EXTENSIONS.has(extension)) {
-      setAttachment(null);
+    if (!selectedFiles.length) return;
+
+    const combined = [...attachments, ...selectedFiles];
+    if (combined.length > MAX_ATTACHMENTS) {
       event.target.value = "";
-      setError("Choose a JPEG, PNG, WebP, PDF, or DWG file.");
+      setError(`You can attach up to ${MAX_ATTACHMENTS} files per warranty claim.`);
       return;
     }
-    if (file && file.size > MAX_FILE_SIZE) {
-      setAttachment(null);
-      event.target.value = "";
-      setError("The file must be 5 MB or smaller.");
-      return;
+
+    for (const file of selectedFiles) {
+      const extension = file.name.match(/\.[^.]+$/)?.[0].toLowerCase();
+      if (!FILE_EXTENSIONS.has(extension)) {
+        event.target.value = "";
+        setError("Choose JPEG, PNG, WebP, HEIC / HEIF, PDF, or DWG files.");
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        event.target.value = "";
+        setError(`"${file.name}" exceeds the 5 MB file limit.`);
+        return;
+      }
     }
-    setAttachment(file);
+
+    setAttachments(combined);
+    event.target.value = "";
+  };
+
+  const removeAttachment = (indexToRemove) => {
+    setAttachments((current) => current.filter((_, index) => index !== indexToRemove));
   };
 
   const submitClaim = async (event) => {
@@ -69,19 +86,20 @@ export default function WarrantyClaimForm() {
     setIsSubmitting(true);
     setError("");
     try {
-      let attachmentPath = "";
-      if (attachment) {
+      const attachmentPaths = [];
+      for (const file of attachments) {
         const uploadData = new FormData();
-        uploadData.append("image", attachment);
+        uploadData.append("image", file);
         const uploadResponse = await API.post("/uploads/images", uploadData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
-        attachmentPath = new URL(uploadResponse.data.file.url, API.defaults.baseURL).pathname;
+        attachmentPaths.push(new URL(uploadResponse.data.file.url, API.defaults.baseURL).pathname);
       }
 
       const { data } = await API.post("/warranty/claims", {
         ...values,
-        attachment_url: attachmentPath,
+        attachment_url: attachmentPaths[0] || "",
+        attachment_urls: attachmentPaths,
       });
       if (!data.claim?.claim_number) {
         throw new Error("The warranty service did not return a claim reference.");
@@ -156,18 +174,54 @@ export default function WarrantyClaimForm() {
           <label style={labelStyle}>Serial Number
             <input name="serial" maxLength={120} value={values.serial} onChange={updateValue} style={inputStyle} />
           </label>
+          <label style={labelStyle}>Compressor Running Hours (if applicable)
+            <input
+              name="running_hours"
+              maxLength={120}
+              placeholder="e.g., 4,200 hrs or Unused / DOA"
+              value={values.running_hours}
+              onChange={updateValue}
+              style={inputStyle}
+            />
+          </label>
         </div>
 
-        <label style={labelStyle}>Describe the issue *
+        <label style={labelStyle}>Describe the issue &amp; operating conditions *
           <textarea name="issue" required maxLength={3000} rows="5" value={values.issue} onChange={updateValue} style={{ ...inputStyle, fontFamily: "inherit" }} />
         </label>
 
-        <label style={labelStyle}>Nameplate Photo or Supporting Document
-          <input name="attachment" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.dwg,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,application/acad" onChange={selectAttachment} style={inputStyle} />
+        <div style={labelStyle}>
+          <label style={labelStyle}>
+            Photos, Nameplate &amp; Operating Logs (up to {MAX_ATTACHMENTS} files)
+            <input
+              name="attachment"
+              type="file"
+              multiple
+              accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.dwg,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,application/acad"
+              onChange={selectAttachments}
+              style={inputStyle}
+            />
+          </label>
           <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontWeight: 400 }}>
-            JPEG, PNG, WebP, HEIC / HEIF, PDF, or DWG; maximum 5 MB.{attachment ? ` Selected: ${attachment.name}` : ""}
+            Upload failed-component photos, nameplate image, or operating log extracts (JPEG, PNG, WebP, HEIC / HEIF, PDF, or DWG; max 5 MB per file, up to {MAX_ATTACHMENTS} files).
           </span>
-        </label>
+          {attachments.length > 0 && (
+            <ul style={{ margin: "6px 0 0", paddingLeft: "18px", fontSize: "0.82rem", fontWeight: 500 }}>
+              {attachments.map((file, index) => (
+                <li key={`${file.name}-${index}`} style={{ marginBottom: "4px" }}>
+                  {file.name}{" "}
+                  <button
+                    type="button"
+                    onClick={() => removeAttachment(index)}
+                    style={{ background: "none", border: "none", color: "#b91c1c", cursor: "pointer", textDecoration: "underline", fontSize: "0.8rem" }}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {error && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{error}</p>}
         <button type="submit" disabled={isSubmitting} className="btn btn-primary" style={{ padding: "14px", fontSize: "1rem" }}>

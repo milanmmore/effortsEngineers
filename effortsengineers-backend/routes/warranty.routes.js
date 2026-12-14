@@ -12,6 +12,7 @@ const router = express.Router();
 const claimRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
+  skip: () => process.env.NODE_ENV === "test",
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { message: "Too many warranty claims. Please try again later." },

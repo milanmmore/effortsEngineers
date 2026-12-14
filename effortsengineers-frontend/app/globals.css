@@ -434,6 +434,10 @@ h1, h2, h3, h4, h5, h6 {
   background: white;
   border: 1px solid var(--line);
   padding: 8px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   border-radius: 6px;
   cursor: pointer;
   color: var(--navy);
@@ -539,7 +543,7 @@ h1, h2, h3, h4, h5, h6 {
 .section-shell {
   max-width: 100%;
   margin: 0 auto;
-  padding: 80px 0.5in;
+  padding: 80px 24px;
 }
 .section-header {
   text-align: center;
@@ -1128,7 +1132,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 .admin-product-table-wrap {
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .admin-product-table-wrap table {
   border-collapse: collapse;
@@ -1357,6 +1362,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .drawer-header {
   padding: 20px 24px;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
   background: var(--navy);
   color: white;
   display: flex;
@@ -1375,6 +1381,11 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 1.5rem;
   cursor: pointer;
   padding: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .drawer-body {
   padding: 24px;
@@ -1409,8 +1420,8 @@ h1, h2, h3, h4, h5, h6 {
   gap: 8px;
 }
 .qty-btn {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--line);
   background: white;
   border-radius: var(--radius-sm);
@@ -1419,6 +1430,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .drawer-footer {
   padding: 20px 24px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
   background: var(--surface-muted);
   display: flex;
@@ -1682,7 +1694,7 @@ h1, h2, h3, h4, h5, h6 {
 /* FLOATING ACTION DOCK (FACEBOOK + WHATSAPP + AI CHATBOT) */
 .floating-action-dock {
   position: fixed;
-  bottom: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   right: 18px;
   z-index: 999;
   display: flex;
@@ -1697,10 +1709,10 @@ h1, h2, h3, h4, h5, h6 {
 
 /* FLOATING FACEBOOK BUTTON */
 .facebook-trigger-btn {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   background: #1877f2;
   color: white;
@@ -1719,12 +1731,12 @@ h1, h2, h3, h4, h5, h6 {
 
 /* FLOATING AI CHATBOT */
 .chatbot-trigger-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
-  max-width: 40px !important;
-  max-height: 40px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
   border-radius: 50% !important;
   background: linear-gradient(135deg, var(--primary) 0%, var(--navy) 100%) !important;
   color: white !important;
@@ -1856,12 +1868,12 @@ h1, h2, h3, h4, h5, h6 {
 
 /* FLOATING WHATSAPP BUTTON */
 .whatsapp-trigger-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
-  max-width: 40px !important;
-  max-height: 40px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
   border-radius: 50% !important;
   background: #25d366 !important;
   color: white !important;
@@ -1885,7 +1897,7 @@ h1, h2, h3, h4, h5, h6 {
 .site-footer {
   background: var(--navy);
   color: #94a3b8;
-  padding: 70px 0.5in 30px;
+  padding: 70px 24px 30px;
   border-top: 4px solid var(--primary);
 }
 .footer-inner {
@@ -2043,7 +2055,7 @@ h1, h2, h3, h4, h5, h6 {
 .portal-shell {
   max-width: 100%;
   margin: 30px auto;
-  padding: 0 0.5in;
+  padding: 0 24px;
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 30px;
@@ -2117,7 +2129,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 992px) {
   .menu-toggle {
-    display: block;
+    display: inline-flex;
   }
   .nav-actions .quote-counter-btn,
   .nav-actions > .nav-btn {
@@ -2196,13 +2208,59 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+.responsive-split-grid,
+.responsive-split-grid--wide,
+.responsive-split-grid--even {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+.responsive-split-grid {
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 50px;
+}
+.responsive-split-grid--wide {
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.6fr);
+  gap: 32px;
+  align-items: start;
+}
+.responsive-split-grid--even {
+  grid-template-columns: 1fr 1fr;
+}
+
 @media (max-width: 900px) {
   .portal-shell {
     grid-template-columns: 1fr;
+    padding: 0 16px;
+  }
+  .portal-sidebar {
+    height: auto;
+  }
+  .portal-nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .portal-nav-list li a {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .responsive-split-grid,
+  .responsive-split-grid--wide,
+  .responsive-split-grid--even {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
 @media (max-width: 768px) {
+  .section-shell {
+    padding: 44px 16px;
+  }
+  .site-footer {
+    padding: 48px 16px 84px;
+  }
   .admin-product-fields label.wide {
     grid-column: auto;
   }
@@ -2285,6 +2343,11 @@ h1, h2, h3, h4, h5, h6 {
   }
   .catalog-page-links a {
     padding: 6px 8px;
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .product-detail-layout {
     grid-template-columns: 1fr;
@@ -2295,6 +2358,21 @@ h1, h2, h3, h4, h5, h6 {
     height: auto;
     min-height: auto;
     padding: 30px 16px;
+  }
+  .hero-rfq-card {
+    display: none;
+  }
+  .hero-stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .timeline-content-card {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .site-footer {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
   .home-logistics-grid {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -2344,6 +2422,21 @@ h1, h2, h3, h4, h5, h6 {
     right: 16px;
     bottom: 84px;
     height: 480px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chatbot-window {
+    width: calc(100vw - 24px);
+    right: 12px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero-stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .hero-stat-item dt {
+    font-size: 1.1rem;
   }
 }
 

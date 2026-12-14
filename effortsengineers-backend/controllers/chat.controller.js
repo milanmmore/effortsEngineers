@@ -167,7 +167,7 @@ export const processChatMessage = asyncHandler(async (req, res) => {
       const partsList = matchedItems.map((p) => `- ${p.name} (Part #${p.partNo})`).join("\n");
 
       return res.json({
-        reply: `Here are ${brandName} compressor ${partType}spares we supply:\n${partsList}\n\nWould you like a quotation?`,
+        reply: `Here are ${brandName} compressor ${partType}spares we can help source (compatibility and availability confirmed per enquiry):\n${partsList}\n\nWould you like a quotation?`,
         timestamp: new Date().toISOString(),
         suggestions: ["Request Instant Quote", "Check Ready Stock", "WhatsApp Engineer"],
       });
@@ -176,7 +176,7 @@ export const processChatMessage = asyncHandler(async (req, res) => {
 
   const reply =
     findKnowledgeReply(message) ||
-    "Thank you for contacting Efforts Engineers. We supply genuine-grade compatible replacement spares for all major industrial refrigeration & air compressors (Kirloskar, Grasso, Bitzer, Carrier, Sabroe, Bock, Daikin, Vilter, Mycom). Please specify your **compressor make, model, and required parts**, or click **'Request a Quote'** to submit your specifications directly.";
+    "Thank you for contacting Efforts Engineers. We source aftermarket replacement spares (not represented as OEM unless stated in a formal quotation) for major industrial refrigeration & air compressors (Kirloskar, Grasso, Bitzer, Carrier, Sabroe, Bock, Daikin, Vilter, Mycom). Please specify your **compressor make, model, and required parts**, or click **'Request a Quote'** to submit your specifications directly.";
 
   res.json({
     reply,

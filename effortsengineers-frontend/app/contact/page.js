@@ -17,11 +17,8 @@ export default function ContactPage() {
       </div>
 
       <div
+        className="responsive-split-grid--wide"
         style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1.4fr) minmax(260px, 0.6fr)",
-          gap: "32px",
-          alignItems: "start",
           marginBottom: "60px",
         }}
       >

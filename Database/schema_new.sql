@@ -184,14 +184,19 @@ CREATE TABLE IF NOT EXISTS warranty_claims (
   invoice_reference VARCHAR(120) NOT NULL,
   part VARCHAR(160),
   serial VARCHAR(120),
+  running_hours VARCHAR(120),
   issue TEXT NOT NULL,
   attachment_url TEXT,
+  attachment_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
   status VARCHAR(50) NOT NULL DEFAULT 'new',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-ALTER TABLE warranty_claims ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE warranty_claims
+  ADD COLUMN IF NOT EXISTS running_hours VARCHAR(120),
+  ADD COLUMN IF NOT EXISTS attachment_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
  
 -- -----------------------------------------------------------------------------
 -- PART 2: CATALOG STRUCTURE (from Efforts_Engineers_Parts_Photo_Master_Sheet.xlsx)

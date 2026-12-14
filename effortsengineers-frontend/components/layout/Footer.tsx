@@ -100,7 +100,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="footer-bottom">
           <div>
-            © {new Date().getFullYear()} {siteConfig.name} - Engineering Excellence Since 1986. All rights reserved.
+            © {new Date().getFullYear()} {siteConfig.name} - Industrial Compressor Spare Parts Since 1986. All rights reserved.
           </div>
           <div className="footer-trademark-disclaimer">
             Manufacturer names, logos, and part numbers are used only to identify products. All third-party trademarks remain the property of their respective owners.

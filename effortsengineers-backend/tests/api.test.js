@@ -175,6 +175,41 @@ describe("API Endpoints", () => {
     expect(valid.body.notification.success).toBe(true);
   });
 
+  test("warranty claim accepts running_hours and up to 5 attachments, rejecting more than 5", async () => {
+    const attachmentUrls = Array.from({ length: 5 }, (_, index) =>
+      `/uploads/images/123e4567-e89b-42d3-a456-42661417400${index}.jpg`
+    );
+
+    const valid = await request(app).post("/api/warranty/claims").send({
+      name: "Test Customer",
+      email: "customer@example.com",
+      invoice_reference: "INV-456",
+      running_hours: "4200 hrs",
+      issue: "Excessive wear observed during inspection.",
+      attachment_url: attachmentUrls[0],
+      attachment_urls: attachmentUrls,
+    });
+
+    expect(valid.status).toBe(201);
+    expect(valid.body.claim.claim_number).toMatch(/^EE-WC-[0-9A-F]{8}$/);
+
+    const emailPayload = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(emailPayload.running_hours).toBe("4200 hrs");
+    expect(emailPayload.attached_files).toContain(attachmentUrls[4]);
+
+    const tooMany = await request(app).post("/api/warranty/claims").send({
+      name: "Test Customer",
+      email: "customer@example.com",
+      invoice_reference: "INV-456",
+      issue: "Excessive wear observed during inspection.",
+      attachment_urls: [
+        ...attachmentUrls,
+        "/uploads/images/123e4567-e89b-42d3-a456-426614174009.jpg",
+      ],
+    });
+    expect(tooMany.status).toBe(400);
+  });
+
   test("saved warranty claim succeeds when notification delivery fails", async () => {
     global.fetch.mockRejectedValueOnce(new Error("provider unavailable"));
     const response = await request(app).post("/api/warranty/claims").send({

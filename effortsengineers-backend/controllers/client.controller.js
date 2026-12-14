@@ -113,7 +113,7 @@ export const requestQuotation = asyncHandler(async (req, res) => {
       items_requested: requestedItems.length
         ? requestedItems
             .map((item) =>
-              `${item.name || "Part"} (Qty: ${item.quantity || 1}, Make: ${item.brand || "OEM"})`
+              `${item.name || "Part"} (Qty: ${item.quantity || 1}, Make: ${item.brand || "Unspecified"})`
             )
             .join("; ")
         : `Product ID ${product_id} (Qty: ${quantity})`,
