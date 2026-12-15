@@ -92,7 +92,12 @@ export const listCatalog = asyncHandler(async (req, res) => {
   const pageValues = [...values, PUBLIC_PAGE_SIZE, (page - 1) * PUBLIC_PAGE_SIZE];
   const result = await db.query(
     `SELECT ${PUBLIC_PRODUCT_SELECT} FROM products ${whereClause}
-     ORDER BY created_at DESC LIMIT $${pageValues.length - 1} OFFSET $${pageValues.length}`,
+     ORDER BY
+       LOWER(NULLIF(BTRIM(category), '')) ASC NULLS LAST,
+       LOWER(NULLIF(BTRIM(series), '')) ASC NULLS LAST,
+       LOWER(BTRIM(name)) ASC,
+       id ASC
+     LIMIT $${pageValues.length - 1} OFFSET $${pageValues.length}`,
     pageValues
   );
   res.json({

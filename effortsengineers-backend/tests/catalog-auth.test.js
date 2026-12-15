@@ -180,6 +180,7 @@ test("catalog list and item endpoints return product details", async () => {
   }
   const listCall = querySpy.mock.calls.find(([sql]) => sql.includes("LIMIT"));
   expect(listCall[0]).toMatch(/^SELECT id, name, description, brand, category, image_url, series, COALESCE\(NULLIF\(BTRIM\(part_number\)/i);
+  expect(listCall[0]).toMatch(/ORDER BY\s+LOWER\(NULLIF\(BTRIM\(category\), ''\)\) ASC NULLS LAST,\s+LOWER\(NULLIF\(BTRIM\(series\), ''\)\) ASC NULLS LAST/i);
   expect(listCall[0]).not.toMatch(/stock_quantity|photo_status|photo_id|file_name|remarks|page_url/i);
 });
 

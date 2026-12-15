@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import API from "@/lib/axiosClient";
 import SITE_CONFIG from "@/config/site";
 import HoneypotField from "@/components/HoneypotField";
@@ -11,12 +11,23 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
   ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".pdf", ".dwg",
 ]);
+
+function resolveEnquiryBrand(brand) {
+  if (typeof brand !== "string") return "";
+  const normalized = brand.trim().toLowerCase();
+  if (!normalized) return "";
+  return (
+    SITE_CONFIG.enquiryBrands.find(({ name }) => name.toLowerCase() === normalized)?.name ||
+    ""
+  );
+}
+
 const initialFormData = {
   name: "",
   email: "",
   phone: "",
   company: "",
-  brand: "Grasso",
+  brand: "",
   model: "",
   part_name: "",
   quantity: "1",
@@ -50,32 +61,51 @@ export default function EnquiryForm({
   title = "Send a Technical Requirement / RFQ",
   description = "Share your compressor and part details. Availability, pricing, dispatch estimates, and applicable warranty terms are confirmed per order.",
   warranty = false,
+  initialBrand = "",
+  initialPartName = "",
 }) {
-  const [formData, setFormData] = useState(initialFormData);
+  const resolvedInitialBrand = resolveEnquiryBrand(initialBrand);
+  const resolvedInitialPartName = typeof initialPartName === "string" ? initialPartName.trim() : "";
+
+  const [formData, setFormData] = useState(() => ({
+    ...initialFormData,
+    brand: resolvedInitialBrand,
+    part_name: resolvedInitialPartName,
+  }));
   const [attachmentFile, setAttachmentFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [rfqNumber, setRfqNumber] = useState("");
   const [notificationWarning, setNotificationWarning] = useState("");
+  const hasEditedBrandRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasEditedBrandRef.current) {
+      setFormData((current) => ({ ...current, brand: resolvedInitialBrand }));
+    }
+  }, [resolvedInitialBrand]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const requestedBrand = params.get("brand");
+    const requestedBrand = resolveEnquiryBrand(params.get("brand"));
     const requestedCategory = params.get("category");
     const requestedSearch = params.get("search");
-    if (SITE_CONFIG.enquiryBrands.some(({ name }) => name === requestedBrand)) {
+    if (requestedBrand && !resolvedInitialBrand && !hasEditedBrandRef.current) {
       setFormData((current) => ({ ...current, brand: requestedBrand }));
     }
-    if (requestedCategory || requestedSearch) {
+    if ((requestedCategory || requestedSearch) && !resolvedInitialPartName) {
       setFormData((current) => ({
         ...current,
         part_name: requestedCategory || requestedSearch,
       }));
     }
-  }, []);
+  }, [resolvedInitialBrand, resolvedInitialPartName]);
 
   const updateField = (event) => {
     const { name, value } = event.target;
+    if (name === "brand") {
+      hasEditedBrandRef.current = true;
+    }
     setFormData((current) => ({ ...current, [name]: value }));
   };
 
@@ -119,6 +149,11 @@ export default function EnquiryForm({
     const digitCount = trimmedPhone.replace(/\D/g, "").length;
     if (digitCount < 7 || digitCount > 20) {
       setSubmitError("Enter a valid phone number with 7 to 20 digits.");
+      return;
+    }
+
+    if (!warranty && !formData.brand.trim()) {
+      setSubmitError("Select a compressor make.");
       return;
     }
 
@@ -188,7 +223,12 @@ export default function EnquiryForm({
   };
 
   const resetForm = () => {
-    setFormData(initialFormData);
+    hasEditedBrandRef.current = false;
+    setFormData({
+      ...initialFormData,
+      brand: resolvedInitialBrand,
+      part_name: resolvedInitialPartName,
+    });
     setAttachmentFile(null);
     setSubmitError("");
     setRfqNumber("");
@@ -276,6 +316,7 @@ export default function EnquiryForm({
               <label style={labelStyle}>
                 Compressor Make{warranty ? "" : " *"}
                 <select name="brand" required={!warranty} value={formData.brand} onChange={updateField} style={inputStyle}>
+                  <option value="">Select make</option>
                   {SITE_CONFIG.enquiryBrands.map(({ name }) => <option key={name} value={name}>{name}</option>)}
                 </select>
               </label>

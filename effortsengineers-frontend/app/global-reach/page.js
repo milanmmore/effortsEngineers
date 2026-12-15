@@ -49,7 +49,7 @@ export default function GlobalReachPage() {
               <tr>
                 <th>Region</th>
                 <th>Potential Export Destinations</th>
-                <th>Indicative Transit Time</th>
+                <th>Freight &amp; Transit</th>
                 <th>Shipping & Packaging</th>
               </tr>
             </thead>
