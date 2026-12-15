@@ -1,6 +1,6 @@
 "use client";
 // Mobile and look-and-feel audit page. Must be served from the SAME origin as the pages it checks.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const PAGES = ["/", "/products", "/products/21", "/services", "/productsourcing",
   "/global-reach", "/about", "/warranty", "/contact", "/auth/login"];
@@ -78,8 +78,14 @@ export default function MobileAudit() {
   const [copied, setCopied] = useState("");
   const frames = useRef({});
 
-  // NEXT_PUBLIC_ENABLE_AUDIT=true on dev only.
-  if (process.env.NEXT_PUBLIC_ENABLE_AUDIT !== "true") return <p>Not available.</p>;
+  // Only runs on hosts starting with "dev." (or when NEXT_PUBLIC_ENABLE_AUDIT=true at build time).
+  const [allowed, setAllowed] = useState(null);
+  useEffect(() => {
+    setAllowed(process.env.NEXT_PUBLIC_ENABLE_AUDIT === "true" ||
+      window.location.hostname.startsWith("dev."));
+  }, []);
+  if (allowed === null) return null;
+  if (!allowed) return <p>Not available.</p>;
 
   const check = (device) => {
     const frame = frames.current[device];
