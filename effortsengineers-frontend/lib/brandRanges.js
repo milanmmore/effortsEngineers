@@ -67,6 +67,13 @@ export function buildBrandRanges(catalogRanges) {
     .sort((left, right) => left.brand.localeCompare(right.brand));
 }
 
+export function countBrandSeries(ranges = []) {
+  const seriesCount = ranges.filter(
+    (range) => typeof range === "string" && range.startsWith("Series:")
+  ).length;
+  return seriesCount > 0 ? seriesCount : ranges.length;
+}
+
 export function buildSourcedBrandRanges(catalogRanges = []) {
   const catalogBrandKeys = new Set(
     catalogRanges

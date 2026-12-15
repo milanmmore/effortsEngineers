@@ -41,8 +41,8 @@ export default function ProductSourcingClient({ brandRangesSection }) {
 
         <div style={{ borderRadius: "16px", overflow: "hidden", boxShadow: "var(--shadow-xl)" }}>
           <img
-            src="/images/seals-kits.jpg"
-            alt="Compressor sealing kits and bespoke parts"
+            src="/images/gaskets.jpg"
+            alt="Compressor gaskets and replacement spare parts"
             style={{ width: "100%", height: "380px", objectFit: "cover", display: "block" }}
           />
         </div>

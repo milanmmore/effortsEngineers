@@ -17,11 +17,15 @@ function isGenericCatalogImage(src) {
 const CATEGORY_IMAGE_MAP = {
   "cylinder liner": "/images/liners-bushes.jpg",
   "main bearing and bush": "/images/liners-bushes.jpg",
-  "gudgeon pin and bush": "/images/liners-bushes.jpg",
-  "piston ring set": "/images/piston-rings.jpg",
-  "connecting rod": "/images/connecting-rods.jpg",
-  "gasket and overhaul kit": "/images/seals-kits.jpg",
-  "shaft seal": "/images/seals-kits.jpg",
+  "piston assembly": "/images/piston-assembly.jpg",
+  "piston ring set": "/images/piston-ring-set.jpg",
+  "connecting rod": "/images/compressor-parts.jpg",
+  "suction valve plate": "/images/piston-rings.jpg",
+  "discharge valve assembly": "/images/discharge-valve.jpg",
+  "gasket and overhaul kit": "/images/gaskets.jpg",
+  "shaft seal": "/images/shaft-seal.jpg",
+  "oil filter and strainer": "/images/oil-filters.jpg",
+  "safety head and relief valve": "/images/relief-valve.jpg",
 };
 
 export function getRepresentativeCategoryImageUrl(category) {

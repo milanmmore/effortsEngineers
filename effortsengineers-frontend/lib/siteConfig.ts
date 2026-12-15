@@ -102,9 +102,16 @@ export const BRAND_INFO = {
 const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP || "+91 90960 01010";
 const rawPhone = whatsappNumber.replace(/\D/g, "");
 
-const businessAddress =
+const rawBusinessAddress =
   (process.env.NEXT_PUBLIC_ADDRESS || "").trim() ||
   "Shop No. 10, Shirole Park, Vetal Baba Chowk, Senapati Bapat Rd, Shivajinagar, Pune, Maharashtra 411016, India";
+
+// Ensure Pune Shop No. 10 always retains its PIN even if NEXT_PUBLIC_ADDRESS omits it.
+const businessAddress = /\bpune\b/i.test(rawBusinessAddress) && !/\b\d{6}\b/.test(rawBusinessAddress)
+  ? /\bmaharashtra\b/i.test(rawBusinessAddress)
+    ? rawBusinessAddress.replace(/\bmaharashtra\b/i, "Maharashtra 411016")
+    : rawBusinessAddress.replace(/\bpune\b/i, "Pune 411016")
+  : rawBusinessAddress;
 
 const workshopAddress =
   "Shop No. 11, Shirole Park, Vetal Baba Chowk, Senapati Bapat Rd, Shivajinagar, Pune, Maharashtra 411016, India";
