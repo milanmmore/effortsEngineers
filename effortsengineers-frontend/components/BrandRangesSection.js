@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { countBrandSeries } from "@/lib/brandRanges";
 
 export default function BrandRangesSection({
   id,
@@ -36,7 +37,7 @@ export default function BrandRangesSection({
               {collapsible && ranges.length > 2 ? (
                 <details className="brand-range-details">
                   <summary style={{ cursor: "pointer", fontSize: "0.9rem", fontWeight: 600, color: "var(--primary-dark)" }}>
-                    Show {ranges.length} series &amp; model ranges
+                    Show {countBrandSeries(ranges)} series &amp; model ranges
                   </summary>
                   <ul style={{ margin: "12px 0 0", paddingLeft: "18px", fontSize: "0.9rem" }}>
                     {ranges.map((range) => <li key={range} style={{ marginBottom: "8px" }}>{range}</li>)}

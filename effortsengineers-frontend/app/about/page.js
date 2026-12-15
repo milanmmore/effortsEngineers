@@ -98,8 +98,8 @@ export default function AboutPage() {
 
         <div style={{ position: "relative", borderRadius: "16px", overflow: "hidden", boxShadow: "var(--shadow-xl)" }}>
           <img
-            src="/images/connecting-rods.jpg"
-            alt="Connecting rods for compressor applications"
+            src="/images/compressor-parts.jpg"
+            alt="Connecting rod for compressor applications"
             style={{ width: "100%", height: "420px", objectFit: "cover", display: "block" }}
           />
           <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(to top, rgba(15,23,42,0.9), transparent)", padding: "25px", color: "white" }}>
