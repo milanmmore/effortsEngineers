@@ -51,9 +51,10 @@ export default async function ProductsPage({ searchParams }) {
   const initialPage = Number.isSafeInteger(requestedPage) && requestedPage > 0
     ? requestedPage
     : 1;
-  const initialBrand = SITE_CONFIG.brands.some(({ name }) => name === requestedBrand)
-    ? requestedBrand
-    : "All";
+  const initialBrand = (
+    typeof requestedBrand === "string" &&
+    SITE_CONFIG.brands.find(({ name }) => name.toLowerCase() === requestedBrand.trim().toLowerCase())?.name
+  ) || "All";
   const initialCategory = requestedCategory || "All";
   const initialQuery = typeof params?.q === "string" ? params.q.slice(0, 120) : "";
   const catalogUrl = createApiUrl("catalog");

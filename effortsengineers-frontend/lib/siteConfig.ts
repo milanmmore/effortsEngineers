@@ -297,12 +297,14 @@ export const FOOTER_QUICK_LINKS = [
 // ---------------------------------------------------------------------------
 // 7. GLOBAL REACH & EXPORT LOGISTICS CONFIGURATION
 // ---------------------------------------------------------------------------
+const DEFAULT_TRANSIT_LABEL = "Air & Sea — confirmed per order";
+
 export const EXPORT_DESTINATIONS: ExportDestination[] = [
-  { region: "Middle East & Gulf", countries: "UAE, Saudi Arabia, Oman, Qatar, Kuwait, Bahrain", transit: "Indicative: 2 - 3 Days (Air) / 7 Days (Sea)" },
-  { region: "Southeast Asia", countries: "Singapore, Malaysia, Indonesia, Vietnam, Thailand, Philippines", transit: "Indicative: 3 - 4 Days (Air) / 10 Days (Sea)" },
-  { region: "Africa", countries: "Nigeria, Kenya, South Africa, Egypt, Ghana, Tanzania", transit: "Indicative: 4 - 5 Days (Air) / 14 Days (Sea)" },
-  { region: "Europe", countries: "Germany, Netherlands, UK, Greece, Italy, Poland", transit: "Indicative: 3 - 5 Days (Air) / 18 Days (Sea)" },
-  { region: "Americas", countries: "USA, Canada, Brazil, Mexico, Chile", transit: "Indicative: 4 - 6 Days (Air) / 24 Days (Sea)" },
+  { region: "Middle East & Gulf", countries: "UAE, Saudi Arabia, Oman, Qatar, Kuwait, Bahrain", transit: DEFAULT_TRANSIT_LABEL },
+  { region: "Southeast Asia", countries: "Singapore, Malaysia, Indonesia, Vietnam, Thailand, Philippines", transit: DEFAULT_TRANSIT_LABEL },
+  { region: "Africa", countries: "Nigeria, Kenya, South Africa, Egypt, Ghana, Tanzania", transit: DEFAULT_TRANSIT_LABEL },
+  { region: "Europe", countries: "Germany, Netherlands, UK, Greece, Italy, Poland", transit: DEFAULT_TRANSIT_LABEL },
+  { region: "Americas", countries: "USA, Canada, Brazil, Mexico, Chile", transit: DEFAULT_TRANSIT_LABEL },
 ];
 
 export const EXPORT_CERTIFICATES: ExportCertificate[] = [
@@ -386,7 +388,7 @@ export const EXPORT_STATS: ExportStat[] = [
 
 export const EXPORT_LOGISTICS: ExportLogistics = {
   hubOrigin: "Based in Pune with access to Mumbai air cargo and Nhava Sheva (JNPT) port routes. Dispatch schedules and transit depend on confirmed availability, carriers, customs, and destination.",
-  transitDisclaimer: "Transit times are estimates only and may exclude order processing, carrier schedules, customs clearance, and local delivery. Actual timing depends on the shipment and destination.",
+  transitDisclaimer: "Dispatch schedules and transit estimates are confirmed per order and depend on order processing, carrier schedules, customs clearance, and destination.",
 };
 
 export const GLOBAL_REACH_CONFIG: GlobalReachConfig = {

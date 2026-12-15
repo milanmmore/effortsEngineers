@@ -3,7 +3,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import Link from "next/link";
 import { QuoteContext } from "@/context/QuoteContext";
 import API from "@/lib/axiosClient";
-import { getProductCardTitle, normalizeCatalogProducts } from "@/lib/catalogProducts";
+import { buildCatalogPath, buildProductDetailHref, getProductCardTitle, normalizeCatalogProducts } from "@/lib/catalogProducts";
 import { CONTACT_CONFIG } from "@/config/contactConfig";
 import SITE_CONFIG from "@/config/site";
 import EnquiryForm from "@/components/EnquiryForm";
@@ -21,14 +21,8 @@ const ADDITIONAL_PRODUCT_CATEGORIES = [
 ];
 
 function getCatalogPageHref(page, brand, category, query, totalPages = page) {
-  const params = new URLSearchParams();
   const targetPage = Math.min(Math.max(page, 1), totalPages);
-  if (targetPage > 1) params.set("page", String(targetPage));
-  if (brand !== "All") params.set("brand", brand);
-  if (category !== "All") params.set("category", category);
-  if (query.trim()) params.set("q", query.trim());
-  const search = params.toString();
-  return search ? `/products?${search}` : "/products";
+  return buildCatalogPath({ page: targetPage, brand, category, q: query });
 }
 
 function getVisibleCatalogPages(currentPage, totalPages) {
@@ -113,9 +107,10 @@ function ProductsContent({
   useEffect(() => {
     if (initialCatalog || initialError) return;
     const requestedBrand = new URLSearchParams(window.location.search).get("brand");
-    const brand = SITE_CONFIG.brands.some(({ name }) => name === requestedBrand)
-      ? requestedBrand
-      : "All";
+    const brand = (
+      typeof requestedBrand === "string" &&
+      SITE_CONFIG.brands.find(({ name }) => name.toLowerCase() === requestedBrand.trim().toLowerCase())?.name
+    ) || "All";
     const category = initialCategory;
     setSelectedBrand(brand);
     setSelectedCategory(category);
@@ -318,7 +313,11 @@ function ProductsContent({
                 {item.part_number && (
                   <span className="product-oem-no">PART NO: {item.part_number}</span>
                 )}
-                <h3><Link href={`/products/${item.id}`}>{getProductCardTitle(item)}</Link></h3>
+                <h3>
+                  <Link href={buildProductDetailHref(item.id, { brand: selectedBrand, category: selectedCategory, page, q: searchTerm })}>
+                    {getProductCardTitle(item)}
+                  </Link>
+                </h3>
                 {item.description && <p>{item.description}</p>}
                 {(item.series || item.category || item.compatible_models || item.material_size) && (
                   <dl style={{ margin: "0 0 16px", fontSize: "0.85rem" }}>
@@ -402,7 +401,11 @@ function ProductsContent({
         </Link>
       </div>
       <div style={{ marginTop: "60px" }}>
-        <EnquiryForm source="Product catalog" title="Ask About a Compressor Spare Part" />
+        <EnquiryForm
+          source="Product catalog"
+          title="Ask About a Compressor Spare Part"
+          initialBrand={selectedBrand !== "All" ? selectedBrand : ""}
+        />
       </div>
       <section aria-labelledby="shop-locations-title" style={{ marginTop: "60px" }}>
         <div className="section-header">

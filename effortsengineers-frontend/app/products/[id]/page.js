@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { createApiUrl } from "@/lib/apiBaseUrl";
 import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
-import { getProductDetailTitle } from "@/lib/catalogProducts";
+import { buildCatalogPath, getProductDetailTitle } from "@/lib/catalogProducts";
 import ProductDetailClient from "./ProductDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -65,9 +65,17 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function ProductDetailPage({ params }) {
+export default async function ProductDetailPage({ params, searchParams }) {
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
+
+  const resolvedSearchParams = (await searchParams) || {};
+  const backHref = buildCatalogPath({
+    brand: typeof resolvedSearchParams.brand === "string" ? resolvedSearchParams.brand.slice(0, 100) : "",
+    category: typeof resolvedSearchParams.category === "string" ? resolvedSearchParams.category.slice(0, 100) : "",
+    page: Number(resolvedSearchParams.page),
+    q: typeof resolvedSearchParams.q === "string" ? resolvedSearchParams.q.slice(0, 120) : "",
+  });
 
   let response;
   try {
@@ -101,7 +109,7 @@ export default async function ProductDetailPage({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson }} />
-      <ProductDetailClient product={product} />
+      <ProductDetailClient product={product} backHref={backHref} />
     </>
   );
 }

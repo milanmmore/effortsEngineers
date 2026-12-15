@@ -6,6 +6,8 @@ import InterfaceIcon from "@/components/InterfaceIcon";
 import { siteConfig } from "@/lib/siteConfig";
 
 export default function Footer() {
+  const catalogBrandNames = new Set(siteConfig.catalogBrands.map(({ name }) => name));
+
   return (
     <footer className="site-footer">
       <div className="footer-inner">
@@ -30,11 +32,16 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Brands We Source</h4>
             <ul>
-              {siteConfig.brands.map(({ name, label }) => (
-                <li key={name}>
-                  <Link href={`/products?brand=${encodeURIComponent(name)}`}>{label}</Link>
-                </li>
-              ))}
+              {siteConfig.brands.map(({ name, label }) => {
+                const href = catalogBrandNames.has(name)
+                  ? `/products?brand=${encodeURIComponent(name)}`
+                  : `/contact?brand=${encodeURIComponent(name)}`;
+                return (
+                  <li key={name}>
+                    <Link href={href}>{label}</Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

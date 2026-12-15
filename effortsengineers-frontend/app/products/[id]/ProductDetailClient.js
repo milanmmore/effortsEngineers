@@ -6,7 +6,7 @@ import { QuoteContext } from "@/context/QuoteContext";
 import ProductImage from "@/components/ProductImage";
 import { getProductDetailTitle, normalizeCatalogProducts } from "@/lib/catalogProducts";
 
-export default function ProductDetailClient({ product: rawProduct }) {
+export default function ProductDetailClient({ product: rawProduct, backHref = "/products" }) {
   const product = normalizeCatalogProducts([rawProduct])[0];
   const displayTitle = getProductDetailTitle(product);
   const { addItem } = useContext(QuoteContext);
@@ -21,7 +21,7 @@ export default function ProductDetailClient({ product: rawProduct }) {
 
   return (
     <main className="section-shell">
-      <p><Link href="/products">← Back to catalog</Link></p>
+      <p><Link href={backHref}>← Back to catalog</Link></p>
       <section className="product-detail-layout" aria-labelledby="product-detail-title">
         <div className="product-detail-image">
           <ProductImage

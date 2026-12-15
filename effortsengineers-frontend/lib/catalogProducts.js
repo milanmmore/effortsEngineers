@@ -5,14 +5,57 @@ function escapeRegex(value) {
 }
 
 /**
- * Title for catalog cards where brand and series are displayed separately.
+ * Title for catalog card links: includes the series alongside the part/category name
+ * so repeated categories across series remain distinct link labels.
  */
 export function getProductCardTitle(product) {
-  let name = String(product?.name || "").trim();
-  for (const prefix of [product?.brand, product?.series].filter(Boolean)) {
-    name = name.replace(new RegExp(`^${escapeRegex(prefix)}\\s*[-–—:]\\s*`, "i"), "");
+  const rawName = String(product?.name || "").trim();
+  const brand = String(product?.brand || "").trim();
+  const series = String(product?.series || "").trim();
+
+  let partName = rawName;
+  for (const prefix of [brand, series].filter(Boolean)) {
+    partName = partName.replace(new RegExp(`^${escapeRegex(prefix)}\\s*[-–—:]\\s*`, "i"), "").trim();
   }
-  return name || String(product?.name || "").trim();
+  if (series) {
+    partName = partName.replace(new RegExp(`^${escapeRegex(series)}\\s+`, "i"), "").trim();
+  }
+
+  const label = partName || rawName;
+  if (!series) return label;
+  if (label.toLowerCase().includes(series.toLowerCase())) return label;
+  return label ? `${series} - ${label}` : series;
+}
+
+export function buildCatalogQueryString({ brand = "", category = "", page = 1, q = "" } = {}) {
+  const params = new URLSearchParams();
+  const pageNumber = Number(page);
+  if (Number.isInteger(pageNumber) && pageNumber > 1) {
+    params.set("page", String(pageNumber));
+  }
+  const normalizedBrand = typeof brand === "string" ? brand.trim() : "";
+  if (normalizedBrand && normalizedBrand.toLowerCase() !== "all") {
+    params.set("brand", normalizedBrand);
+  }
+  const normalizedCategory = typeof category === "string" ? category.trim() : "";
+  if (normalizedCategory && normalizedCategory.toLowerCase() !== "all") {
+    params.set("category", normalizedCategory);
+  }
+  const normalizedQuery = typeof q === "string" ? q.trim() : "";
+  if (normalizedQuery) {
+    params.set("q", normalizedQuery);
+  }
+  return params.toString();
+}
+
+export function buildCatalogPath(filters = {}) {
+  const search = buildCatalogQueryString(filters);
+  return search ? `/products?${search}` : "/products";
+}
+
+export function buildProductDetailHref(id, filters = {}) {
+  const search = buildCatalogQueryString(filters);
+  return search ? `/products/${id}?${search}` : `/products/${id}`;
 }
 
 /**
