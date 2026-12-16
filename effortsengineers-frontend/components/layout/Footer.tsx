@@ -117,7 +117,7 @@ export default function Footer() {
               Privacy Policy
             </Link>
             <Link href="/terms" style={{ color: "#94a3b8", marginRight: "18px", textDecoration: "underline" }}>
-              Terms of Service
+              Terms &amp; Conditions
             </Link>
             {siteConfig.profileLinks
               .filter(({ label }) => label !== "Facebook")

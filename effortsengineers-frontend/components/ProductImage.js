@@ -24,6 +24,7 @@ const CATEGORY_IMAGE_MAP = {
   "discharge valve assembly": "/images/discharge-valve.jpg",
   "gasket and overhaul kit": "/images/gaskets.jpg",
   "shaft seal": "/images/shaft-seal.jpg",
+  "oil pump assembly": "/images/oil-pump.jpg",
   "oil filter and strainer": "/images/oil-filters.jpg",
   "safety head and relief valve": "/images/relief-valve.jpg",
 };
