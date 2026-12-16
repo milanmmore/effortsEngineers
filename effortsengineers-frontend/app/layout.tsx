@@ -34,7 +34,7 @@ const localBusinessData = {
 
 export const metadata: Metadata = {
   title: "Efforts Engineers | Industrial Compressor Spare Parts",
-  description: "Compressor spares for Grasso, Kirloskar, Carrier, Sabroe and 13+ industrial makes. Availability and dispatch estimates are confirmed per order.",
+  description: "Compressor spares across 17 industrial makes including Grasso, Kirloskar, Carrier, Sabroe, Mycom, and Vilter. Availability and dispatch estimates are confirmed per order.",
   metadataBase: new URL(SITE_ORIGIN),
   alternates: {
     canonical: new URL("/", SITE_ORIGIN).toString(),

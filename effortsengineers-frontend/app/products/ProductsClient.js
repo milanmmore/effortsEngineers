@@ -352,15 +352,22 @@ function ProductsContent({
 
       {!isLoading && !loadError && totalPages > 1 && (
         <nav aria-label="Catalog pages" className="catalog-pagination">
-          <a
-            className="btn btn-outline"
-            href={getCatalogPageHref(page - 1, selectedBrand, selectedCategory, searchTerm, totalPages)}
-            aria-disabled={page <= 1}
-            tabIndex={page <= 1 ? -1 : undefined}
-            onClick={page <= 1 ? (event) => event.preventDefault() : undefined}
-          >
-            Previous
-          </a>
+          {page <= 1 ? (
+            <span
+              className="btn btn-outline"
+              aria-disabled="true"
+              style={{ opacity: 0.5, cursor: "not-allowed" }}
+            >
+              Previous
+            </span>
+          ) : (
+            <a
+              className="btn btn-outline"
+              href={getCatalogPageHref(page - 1, selectedBrand, selectedCategory, searchTerm, totalPages)}
+            >
+              Previous
+            </a>
+          )}
           <div className="catalog-page-links" aria-label="Choose catalog page">
             {getVisibleCatalogPages(page, totalPages).map((catalogPage, index) => (
               catalogPage === "ellipsis" ? (
@@ -377,15 +384,22 @@ function ProductsContent({
               )
             ))}
           </div>
-          <a
-            className="btn btn-outline"
-            href={getCatalogPageHref(page + 1, selectedBrand, selectedCategory, searchTerm, totalPages)}
-            aria-disabled={page >= totalPages}
-            tabIndex={page >= totalPages ? -1 : undefined}
-            onClick={page >= totalPages ? (event) => event.preventDefault() : undefined}
-          >
-            Next
-          </a>
+          {page >= totalPages ? (
+            <span
+              className="btn btn-outline"
+              aria-disabled="true"
+              style={{ opacity: 0.5, cursor: "not-allowed" }}
+            >
+              Next
+            </span>
+          ) : (
+            <a
+              className="btn btn-outline"
+              href={getCatalogPageHref(page + 1, selectedBrand, selectedCategory, searchTerm, totalPages)}
+            >
+              Next
+            </a>
+          )}
         </nav>
       )}
 
