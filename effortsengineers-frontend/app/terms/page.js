@@ -1,18 +1,20 @@
 import React from "react";
 import Link from "next/link";
 import CONTACT_CONFIG from "@/config/contactConfig";
-import { LEGAL_DETAILS } from "@/lib/siteConfig";
+import { getServerLegalDetails } from "@/lib/serverLegalDetails";
 
 export const dynamic = "force-dynamic";
 
 export default function TermsPage() {
+  const legalDetails = getServerLegalDetails();
+
   return (
     <main className="section-shell" style={{ maxWidth: "900px", margin: "0 auto", padding: "60px 20px" }}>
       <div className="section-header" style={{ textAlign: "left", marginBottom: "40px" }}>
         <span className="eyebrow">Legal & Commercial Terms</span>
         <h1 className="section-title"><b>Terms &</b> Conditions</h1>
         <p className="section-desc">
-          Last updated: {LEGAL_DETAILS.lastUpdated}. These Terms &amp; Conditions govern quotations, orders, supply of replacement compressor spare parts, and coordination services provided by {LEGAL_DETAILS.legalEntityName}.
+          Last updated: {legalDetails.lastUpdated}. These Terms &amp; Conditions govern quotations, orders, supply of replacement compressor spare parts, and coordination services provided by {legalDetails.legalEntityName}.
         </p>
         <div className="separator-line" style={{ margin: "20px 0" }} />
       </div>
@@ -22,8 +24,8 @@ export default function TermsPage() {
           <h2 style={{ fontSize: "1.15rem", marginBottom: "10px", color: "var(--navy, #0f172a)" }}>
             Business &amp; Tax Registration Details
           </h2>
-          <p style={{ margin: "0 0 6px" }}><strong>Registered Entity:</strong> {LEGAL_DETAILS.legalEntityName}</p>
-          <p style={{ margin: "0 0 6px" }}><strong>GSTIN:</strong> {LEGAL_DETAILS.gstin}</p>
+          <p style={{ margin: "0 0 6px" }}><strong>Registered Entity:</strong> {legalDetails.legalEntityName}</p>
+          <p style={{ margin: "0 0 6px" }}><strong>GSTIN:</strong> {legalDetails.gstin}</p>
           <p style={{ margin: "0 0 6px" }}><strong>Principal Office:</strong> {CONTACT_CONFIG.address}</p>
           <p style={{ margin: 0 }}>
             <strong>Contact:</strong>{" "}
@@ -92,9 +94,9 @@ export default function TermsPage() {
             5. Order Cancellation, Returns &amp; Refunds
           </h2>
           <ul style={{ paddingLeft: "24px", marginTop: "10px" }}>
-            <li><strong>Cancellations:</strong> {LEGAL_DETAILS.cancellationPolicy}</li>
-            <li><strong>Returns:</strong> {LEGAL_DETAILS.returnPolicy}</li>
-            <li><strong>Refunds &amp; Credits:</strong> {LEGAL_DETAILS.refundPolicy}</li>
+            <li><strong>Cancellations:</strong> {legalDetails.cancellationPolicy}</li>
+            <li><strong>Returns:</strong> {legalDetails.returnPolicy}</li>
+            <li><strong>Refunds &amp; Credits:</strong> {legalDetails.refundPolicy}</li>
           </ul>
         </section>
 
@@ -103,7 +105,7 @@ export default function TermsPage() {
             6. Limitation of Liability
           </h2>
           <p>
-            To the maximum extent permitted under applicable law, {LEGAL_DETAILS.legalEntityName} shall not be liable for any indirect, incidental, punitive, or consequential damages, including plant downtime, loss of refrigerants, product spoilage, loss of production, demurrage, or loss of profits arising out of parts supply or service coordination.
+            To the maximum extent permitted under applicable law, {legalDetails.legalEntityName} shall not be liable for any indirect, incidental, punitive, or consequential damages, including plant downtime, loss of refrigerants, product spoilage, loss of production, demurrage, or loss of profits arising out of parts supply or service coordination.
           </p>
         </section>
 
