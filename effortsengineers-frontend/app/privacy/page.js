@@ -1,6 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import CONTACT_CONFIG from "@/config/contactConfig";
+import { LEGAL_DETAILS } from "@/lib/siteConfig";
+
+export const dynamic = "force-dynamic";
 
 export default function PrivacyPage() {
   return (
@@ -9,7 +12,7 @@ export default function PrivacyPage() {
         <span className="eyebrow">Legal & Compliance</span>
         <h1 className="section-title"><b>Privacy</b> Policy</h1>
         <p className="section-desc">
-          Last updated: November 2026. This Privacy Policy explains how Efforts Engineers collects, uses, and safeguards information provided through our website, parts catalog, customer portal, and RFQ forms.
+          Last updated: {LEGAL_DETAILS.lastUpdated}. This Privacy Policy explains how {LEGAL_DETAILS.legalEntityName} collects, uses, and safeguards information provided through our website, parts catalog, customer portal, and RFQ forms.
         </p>
         <div className="separator-line" style={{ margin: "20px 0" }} />
       </div>
@@ -76,7 +79,8 @@ export default function PrivacyPage() {
             You may request an update, review, or deletion of your business contact information at any time. For privacy inquiries or data requests, contact our compliance desk:
           </p>
           <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", border: "1px solid var(--line, #e2e8f0)", marginTop: "12px" }}>
-            <p style={{ margin: "0 0 6px" }}><strong>Efforts Engineers</strong></p>
+            <p style={{ margin: "0 0 6px" }}><strong>{LEGAL_DETAILS.legalEntityName}</strong></p>
+            <p style={{ margin: "0 0 6px" }}>GSTIN: {LEGAL_DETAILS.gstin}</p>
             <p style={{ margin: "0 0 6px" }}>{CONTACT_CONFIG.address}</p>
             <p style={{ margin: "0 0 6px" }}>Email: <a href={`mailto:${CONTACT_CONFIG.primaryEmail}`} style={{ color: "var(--primary, #0284c7)" }}>{CONTACT_CONFIG.primaryEmail}</a></p>
             <p style={{ margin: 0 }}>Phone: <a href={`tel:${CONTACT_CONFIG.phoneRaw}`} style={{ color: "var(--primary, #0284c7)" }}>{CONTACT_CONFIG.phone}</a></p>

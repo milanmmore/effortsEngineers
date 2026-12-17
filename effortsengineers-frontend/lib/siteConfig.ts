@@ -42,6 +42,15 @@ export interface ProfileLink {
   url: string;
 }
 
+export interface LegalDetails {
+  legalEntityName: string;
+  gstin: string;
+  lastUpdated: string;
+  cancellationPolicy: string;
+  returnPolicy: string;
+  refundPolicy: string;
+}
+
 export interface ExportDestination {
   region: string;
   countries: string;
@@ -166,6 +175,30 @@ export const CONTACT_DETAILS = {
       : []),
   ] as ProfileLink[],
   exportDestinationCount: 29,
+};
+
+// ---------------------------------------------------------------------------
+// 2b. LEGAL, TAX & COMMERCIAL POLICY DETAILS (CONFIGURABLE VIA ENV)
+// ---------------------------------------------------------------------------
+export const LEGAL_DETAILS: LegalDetails = {
+  legalEntityName:
+    (process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME || "").trim() ||
+    "Efforts Engineers (Test Entity)",
+  gstin:
+    (process.env.NEXT_PUBLIC_GSTIN || "").trim() ||
+    "27TEST00000A1Z5",
+  lastUpdated:
+    (process.env.NEXT_PUBLIC_LEGAL_LAST_UPDATED || "").trim() ||
+    "December 2026",
+  cancellationPolicy:
+    (process.env.NEXT_PUBLIC_CANCELLATION_POLICY || "").trim() ||
+    "[Test Policy] Written cancellation requests may be considered only before supplier procurement, custom machining, or dispatch begins. Custom-sourced or made-to-order components cannot be cancelled once initiated.",
+  returnPolicy:
+    (process.env.NEXT_PUBLIC_RETURN_POLICY || "").trim() ||
+    "[Test Policy] Standard unused items supplied in error or damaged in transit must be reported in writing within 7 calendar days of delivery with invoice reference and photos, and require prior written return authorization.",
+  refundPolicy:
+    (process.env.NEXT_PUBLIC_REFUND_POLICY || "").trim() ||
+    "[Test Policy] Approved returns or verified defective-part claims are settled via replacement, credit note, or refund (excluding freight, duties, and handling charges unless agreed otherwise) within 15 business days of inspection.",
 };
 
 // ---------------------------------------------------------------------------
@@ -406,6 +439,7 @@ export const GLOBAL_REACH_CONFIG: GlobalReachConfig = {
 export const siteConfig = {
   ...BRAND_INFO,
   ...CONTACT_DETAILS,
+  legal: LEGAL_DETAILS,
   topBar: TOP_BAR_CONFIG,
   navItems: NAV_ITEMS,
   catalogBrands: CATALOG_BRANDS,
