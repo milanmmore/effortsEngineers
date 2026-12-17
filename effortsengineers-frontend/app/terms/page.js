@@ -1,6 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import CONTACT_CONFIG from "@/config/contactConfig";
+import { LEGAL_DETAILS } from "@/lib/siteConfig";
+
+export const dynamic = "force-dynamic";
 
 export default function TermsPage() {
   return (
@@ -9,12 +12,26 @@ export default function TermsPage() {
         <span className="eyebrow">Legal & Commercial Terms</span>
         <h1 className="section-title"><b>Terms &</b> Conditions</h1>
         <p className="section-desc">
-          Last updated: November 2026. These Terms & Conditions govern quotations, orders, supply of replacement compressor spare parts, and coordination services provided by Efforts Engineers.
+          Last updated: {LEGAL_DETAILS.lastUpdated}. These Terms &amp; Conditions govern quotations, orders, supply of replacement compressor spare parts, and coordination services provided by {LEGAL_DETAILS.legalEntityName}.
         </p>
         <div className="separator-line" style={{ margin: "20px 0" }} />
       </div>
 
       <div style={{ display: "grid", gap: "32px", lineHeight: "1.7", color: "var(--text-main, #334155)" }}>
+        <section style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", border: "1px solid var(--line, #e2e8f0)" }}>
+          <h2 style={{ fontSize: "1.15rem", marginBottom: "10px", color: "var(--navy, #0f172a)" }}>
+            Business &amp; Tax Registration Details
+          </h2>
+          <p style={{ margin: "0 0 6px" }}><strong>Registered Entity:</strong> {LEGAL_DETAILS.legalEntityName}</p>
+          <p style={{ margin: "0 0 6px" }}><strong>GSTIN:</strong> {LEGAL_DETAILS.gstin}</p>
+          <p style={{ margin: "0 0 6px" }}><strong>Principal Office:</strong> {CONTACT_CONFIG.address}</p>
+          <p style={{ margin: 0 }}>
+            <strong>Contact:</strong>{" "}
+            <a href={`mailto:${CONTACT_CONFIG.primaryEmail}`} style={{ color: "var(--primary, #0284c7)" }}>{CONTACT_CONFIG.primaryEmail}</a>
+            {" · "}
+            <a href={`tel:${CONTACT_CONFIG.phoneRaw}`} style={{ color: "var(--primary, #0284c7)" }}>{CONTACT_CONFIG.phone}</a>
+          </p>
+        </section>
         <section>
           <h2 style={{ fontSize: "1.35rem", marginBottom: "12px", color: "var(--navy, #0f172a)" }}>
             1. Nature of Business & Product Representation
@@ -72,16 +89,27 @@ export default function TermsPage() {
 
         <section>
           <h2 style={{ fontSize: "1.35rem", marginBottom: "12px", color: "var(--navy, #0f172a)" }}>
-            5. Limitation of Liability
+            5. Order Cancellation, Returns &amp; Refunds
+          </h2>
+          <ul style={{ paddingLeft: "24px", marginTop: "10px" }}>
+            <li><strong>Cancellations:</strong> {LEGAL_DETAILS.cancellationPolicy}</li>
+            <li><strong>Returns:</strong> {LEGAL_DETAILS.returnPolicy}</li>
+            <li><strong>Refunds &amp; Credits:</strong> {LEGAL_DETAILS.refundPolicy}</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 style={{ fontSize: "1.35rem", marginBottom: "12px", color: "var(--navy, #0f172a)" }}>
+            6. Limitation of Liability
           </h2>
           <p>
-            To the maximum extent permitted under applicable law, Efforts Engineers shall not be liable for any indirect, incidental, punitive, or consequential damages, including plant downtime, loss of refrigerants, product spoilage, loss of production, demurrage, or loss of profits arising out of parts supply or service coordination.
+            To the maximum extent permitted under applicable law, {LEGAL_DETAILS.legalEntityName} shall not be liable for any indirect, incidental, punitive, or consequential damages, including plant downtime, loss of refrigerants, product spoilage, loss of production, demurrage, or loss of profits arising out of parts supply or service coordination.
           </p>
         </section>
 
         <section>
           <h2 style={{ fontSize: "1.35rem", marginBottom: "12px", color: "var(--navy, #0f172a)" }}>
-            6. Governing Law & Jurisdiction
+            7. Governing Law &amp; Jurisdiction
           </h2>
           <p>
             These terms and any commercial transactions between the parties shall be governed by and construed in accordance with the laws of India. Any disputes arising hereunder shall be subject to the exclusive jurisdiction of the competent courts in Pune, Maharashtra, India.
