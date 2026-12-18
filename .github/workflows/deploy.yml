@@ -148,6 +148,11 @@ jobs:
             --path-as-root \
             --service "$FRONTEND_SERVICE" --ci
 
+      - name: Set backend production mode
+        run: |
+          railway variable set APP_ENV=production \
+            --service "$BACKEND_SERVICE" --skip-deploys
+
       - name: Deploy backend (production) with path as root
         run: |
           railway up ./effortsengineers-backend \

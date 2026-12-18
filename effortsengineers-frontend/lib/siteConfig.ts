@@ -183,22 +183,22 @@ export const CONTACT_DETAILS = {
 export const LEGAL_DETAILS: LegalDetails = {
   legalEntityName:
     (process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME || "").trim() ||
-    "Efforts Engineers (Test Entity)",
+    "Efforts Engineers",
   gstin:
     (process.env.NEXT_PUBLIC_GSTIN || "").trim() ||
-    "27TEST00000A1Z5",
+    "27AAAFE3616N1ZD",
   lastUpdated:
     (process.env.NEXT_PUBLIC_LEGAL_LAST_UPDATED || "").trim() ||
     "December 2026",
   cancellationPolicy:
     (process.env.NEXT_PUBLIC_CANCELLATION_POLICY || "").trim() ||
-    "[Test Policy] Written cancellation requests may be considered only before supplier procurement, custom machining, or dispatch begins. Custom-sourced or made-to-order components cannot be cancelled once initiated.",
+    "Orders cannot be cancelled once confirmed and processed by Efforts Engineers. Specially sourced, customized, or made-to-order components are non-cancellable once procurement or manufacturing has commenced. Any cancellation request before order confirmation is subject to approval by Efforts Engineers.",
   returnPolicy:
     (process.env.NEXT_PUBLIC_RETURN_POLICY || "").trim() ||
-    "[Test Policy] Standard unused items supplied in error or damaged in transit must be reported in writing within 7 calendar days of delivery with invoice reference and photos, and require prior written return authorization.",
+    "Returns or replacements will be considered only for verified manufacturing defects, products damaged during transit, or incorrectly supplied parts. Customers must report visible damage or incorrect supply in writing within 7 calendar days of delivery, providing the invoice reference, product details, and supporting photographs. Manufacturing defect claims will be reviewed according to applicable warranty terms. All returns require prior written authorization and are subject to inspection and verification. Products damaged due to improper installation, misuse, or unauthorized modifications are not eligible for return, except where required by applicable law.",
   refundPolicy:
     (process.env.NEXT_PUBLIC_REFUND_POLICY || "").trim() ||
-    "[Test Policy] Approved returns or verified defective-part claims are settled via replacement, credit note, or refund (excluding freight, duties, and handling charges unless agreed otherwise) within 15 business days of inspection.",
+    "Approved returns or verified defective-part claims will be settled through product replacement, credit note, or refund, as appropriate. Approved refunds or credits will be processed within 15 business days following successful inspection and claim approval. Freight, customs duties, and handling charges are generally non-refundable unless otherwise agreed in writing or required by applicable law.",
 };
 
 // ---------------------------------------------------------------------------

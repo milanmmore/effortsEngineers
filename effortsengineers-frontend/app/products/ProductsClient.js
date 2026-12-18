@@ -154,6 +154,20 @@ function ProductsContent({
     loadProducts(brand, category, 1, searchTerm);
   };
 
+  const handleClearFilters = () => {
+    clearTimeout(searchTimer.current);
+    setSelectedBrand("All");
+    setSelectedCategory("All");
+    setSearchTerm("");
+    setPage(1);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("brand");
+    url.searchParams.delete("category");
+    url.searchParams.delete("q");
+    window.history.replaceState({}, "", url);
+    loadProducts("All", "All", 1, "");
+  };
+
   const handleSearchChange = (event) => {
     const query = event.target.value;
     setSearchTerm(query);
@@ -229,6 +243,14 @@ function ProductsContent({
 
           <button onClick={() => setIsDrawerOpen(true)} className="btn btn-amber" style={{ padding: "8px 16px", fontSize: "0.85rem" }}>
             📋 Open Quote Builder
+          </button>
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            className="btn btn-outline"
+            disabled={selectedBrand === "All" && selectedCategory === "All" && !searchTerm}
+          >
+            Clear filters
           </button>
         </div>
       </div>

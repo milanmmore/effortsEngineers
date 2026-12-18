@@ -112,7 +112,7 @@ export default function Footer() {
           <div className="footer-trademark-disclaimer">
             Manufacturer names, logos, and part numbers are used only to identify products. All third-party trademarks remain the property of their respective owners.
           </div>
-          <div className="footer-social-links" aria-label="Business profiles">
+          <nav className="footer-social-links" aria-label="Business profiles">
             <Link href="/privacy" style={{ color: "#94a3b8", marginRight: "12px", textDecoration: "underline" }}>
               Privacy Policy
             </Link>
@@ -132,7 +132,7 @@ export default function Footer() {
                   {label}
                 </a>
               ))}
-          </div>
+          </nav>
         </div>
       </div>
     </footer>

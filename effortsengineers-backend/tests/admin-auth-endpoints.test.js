@@ -100,6 +100,13 @@ describe("Admin Quotations & Orders Auth & Inventory Route Consolidation", () =>
     expect(res.status).toBe(403);
   });
 
+  test("GET /api/orders/:id rejects a client trying another user's order URL", async () => {
+    const res = await request(app)
+      .get("/api/orders/98765")
+      .set("Authorization", "Bearer client-token");
+    expect(res.status).toBe(403);
+  });
+
   test("GET /api/orders succeeds for admin users", async () => {
     const res = await request(app)
       .get("/api/orders")
