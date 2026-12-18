@@ -11,7 +11,8 @@ const siteHostname = (() => {
 })();
 const isIndexingEnabled =
   process.env.ALLOW_INDEXING === "true" &&
-  siteHostname !== "dev.effortsengineers.in";
+  (siteHostname !== "dev.effortsengineers.in" ||
+    process.env.ALLOW_DEV_INDEXING === "true");
 
 const nextConfig = {
   turbopack: {
