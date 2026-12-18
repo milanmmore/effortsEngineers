@@ -8,7 +8,7 @@ BEGIN;
 
 -- 1. Carrier 06E Series
 UPDATE products
-SET compatible_models = '06E 150, 06E 165, 06E 175, 06E 199, 06E 250, 06E 265, 06E 275, 06E 299'
+SET compatible_models = NULL
 WHERE (brand ILIKE 'Carrier%' AND series ILIKE '%06E%')
   AND (
     compatible_models IS NULL
@@ -20,13 +20,13 @@ WHERE (brand ILIKE 'Carrier%' AND series ILIKE '%06E%')
 
 -- 2. Grasso V HP and V XHP Series
 UPDATE products
-SET compatible_models = 'V 350 XHP, V 550 XHP, V 750 XHP, V 950 XHP, V HP'
+SET compatible_models = 'V 350 XHP, V 550 XHP, V 750 XHP, V 950 XHP'
 WHERE (brand ILIKE 'Grasso%' AND series ILIKE '%V HP%')
   AND (compatible_models ILIKE '%sizes to add%' OR compatible_models ILIKE '%to add%' OR compatible_models LIKE '%, ');
 
 -- 3. Sabroe HPO and HPC Series
 UPDATE products
-SET compatible_models = 'HPO 24, HPO 26, HPO 28, HPC 24, HPC 26, HPC 28'
+SET compatible_models = 'HPO 24'
 WHERE (brand ILIKE 'Sabroe%' AND series ILIKE '%HPO%')
   AND (
     compatible_models ILIKE '%HPO / HPC%'
@@ -36,7 +36,7 @@ WHERE (brand ILIKE 'Sabroe%' AND series ILIKE '%HPO%')
 
 -- 4. Kirloskar PC Series
 UPDATE products
-SET compatible_models = 'PC 2, PC 4, PC 6'
+SET compatible_models = 'PC 2'
 WHERE (brand ILIKE 'Kirloskar%' AND series ILIKE '%PC%')
   AND (
     compatible_models ~ '(^|,\s*)PC(\s*$|\s*\()'
@@ -46,7 +46,7 @@ WHERE (brand ILIKE 'Kirloskar%' AND series ILIKE '%PC%')
 
 -- 5. Mycom J Series
 UPDATE products
-SET compatible_models = '4J, 6J, 6J2, 8J'
+SET compatible_models = '6J2'
 WHERE (brand ILIKE 'Mycom%' AND series ILIKE '%J Series%')
   AND (
     compatible_models ILIKE '%J series%'

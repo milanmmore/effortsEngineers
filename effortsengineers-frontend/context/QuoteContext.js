@@ -6,6 +6,7 @@ export const QuoteContext = createContext();
 export function QuoteProvider({ children }) {
   const [items, setItems] = useState([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [hasLoadedSavedQuote, setHasLoadedSavedQuote] = useState(false);
 
   // Load quote items from localStorage if available
   useEffect(() => {
@@ -23,17 +24,20 @@ export function QuoteProvider({ children }) {
       }
     } catch (e) {
       console.error("Failed to load quote cart", e);
+    } finally {
+      setHasLoadedSavedQuote(true);
     }
   }, []);
 
   // Sync to localStorage
   useEffect(() => {
+    if (!hasLoadedSavedQuote) return;
     try {
       localStorage.setItem("ee_quote_items", JSON.stringify(items));
     } catch (e) {
       console.error("Failed to save quote cart", e);
     }
-  }, [items]);
+  }, [items, hasLoadedSavedQuote]);
 
   const addItem = (product) => {
     const price = Number(product.price);

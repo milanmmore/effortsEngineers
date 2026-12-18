@@ -42,6 +42,7 @@ export default function NavItems({
             <Link
               key={item.id}
               href={item.href || "/"}
+              data-testid={`nav-link-${item.id}`}
               className={isActive(item.href || "/") ? "active" : ""}
               onClick={closeAll}
             >
@@ -61,6 +62,7 @@ export default function NavItems({
           >
             <button
               type="button"
+              data-testid={`nav-menu-${item.id}`}
               className={`nav-dropdown-trigger ${hasActiveChild ? "has-active-child" : ""}`}
               onClick={() => toggleDropdown(item.id)}
               aria-expanded={isOpen}
@@ -73,6 +75,7 @@ export default function NavItems({
                 <Link
                   key={sub.href}
                   href={sub.href}
+                  data-testid={`nav-link-${sub.href.replace(/\//g, "-").replace(/^-/, "")}`}
                   className={`dropdown-item ${isActive(sub.href) ? "active" : ""}`}
                   onClick={closeAll}
                 >

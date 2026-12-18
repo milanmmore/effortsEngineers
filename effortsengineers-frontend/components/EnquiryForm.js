@@ -368,7 +368,26 @@ export default function EnquiryForm({
             {!warranty && (
               <label style={labelStyle}>
                 Technical Requirements / Notes
-                <textarea name="message" rows="4" maxLength={3000} value={formData.message} onChange={updateField} style={{ ...inputStyle, fontFamily: "inherit" }} />
+                <textarea
+                  name="message"
+                  rows="4"
+                  maxLength={3000}
+                  value={formData.message}
+                  onChange={updateField}
+                  onPaste={(event) => {
+                    const pastedText = event.clipboardData.getData("text");
+                    const field = event.currentTarget;
+                    const selectedLength = field.selectionEnd - field.selectionStart;
+                    if (field.value.length - selectedLength + pastedText.length > 3000) {
+                      event.preventDefault();
+                      setSubmitError("Technical requirements and notes must be 3,000 characters or fewer.");
+                    }
+                  }}
+                  style={{ ...inputStyle, fontFamily: "inherit" }}
+                />
+                <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontWeight: 400 }}>
+                  Maximum 3,000 characters.
+                </span>
               </label>
             )}
 

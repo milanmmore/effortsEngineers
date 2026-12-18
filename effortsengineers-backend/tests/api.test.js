@@ -71,6 +71,7 @@ describe("API Endpoints", () => {
     jwtModule.verifyToken.mockImplementation((token) => {
       if (token === "admin-token") return { id: 1, email: "admin@example.com", role: "admin" };
       if (token === "user-token") return { id: 2, email: "user@example.com", role: "user" };
+      if (token === "client-token") return { id: 42, email: "client@example.com", role: "client" };
       throw new Error("Invalid token");
     });
   });
@@ -139,6 +140,38 @@ describe("API Endpoints", () => {
     expect(res.status).toBe(401);
   });
 
+  test("client dashboard queries are scoped to the authenticated account", async () => {
+    const dbQuery = jest.spyOn(dbModule.default, "query");
+    dbQuery.mockImplementation(async () => ({ rows: [] }));
+    const response = await request(app)
+      .get("/api/client/dashboard")
+      .set("Authorization", "Bearer client-token");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ quotations: [], orders: [] });
+    const quotationQuery = dbQuery.mock.calls.find(([sql]) => sql.includes("FROM quotations q"));
+    const orderQuery = dbQuery.mock.calls.find(([sql]) => sql.includes("FROM orders o"));
+    expect(quotationQuery[0]).toContain("q.user_id = $2");
+    expect(quotationQuery[0]).toContain("LOWER(COALESCE(q.email, '')) = LOWER($3)");
+    expect(quotationQuery[1]).toEqual([null, 42, "client@example.com"]);
+    expect(orderQuery[0]).toContain("q.user_id = $2 OR o.user_id = $2");
+    expect(orderQuery[1]).toEqual([null, 42, "client@example.com"]);
+  });
+
+  test("password reset sends the reset link by email and not in the API response", async () => {
+    const response = await request(app)
+      .post("/api/auth/forgot-password")
+      .send({ email: "exists@example.com" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.message).toMatch(/If an account with that email exists/);
+    expect(JSON.stringify(response.body)).not.toContain("test-token");
+    const [, emailRequest] = global.fetch.mock.calls[0];
+    const emailPayload = JSON.parse(emailRequest.body);
+    expect(emailPayload._to).toBe("exists@example.com");
+    expect(emailPayload.Message).toContain("http://localhost:3000/auth/login?resetToken=test-token");
+  });
+
   test("catalog list is paginated by default", async () => {
     const res = await request(app).get("/api/catalog");
     expect(res.status).toBe(200);
@@ -195,7 +228,8 @@ describe("API Endpoints", () => {
 
     const emailPayload = JSON.parse(global.fetch.mock.calls[0][1].body);
     expect(emailPayload.running_hours).toBe("4200 hrs");
-    expect(emailPayload.attached_files).toContain(attachmentUrls[4]);
+    expect(emailPayload.attached_files).toBe(attachmentUrls.join(", "));
+    expect(emailPayload._replyto).toBe("customer@example.com");
 
     const tooMany = await request(app).post("/api/warranty/claims").send({
       name: "Test Customer",
@@ -272,6 +306,43 @@ describe("API Endpoints", () => {
     expect(res.body.message || res.body.error?.message).toMatch(/valid phone/i);
   });
 
+  test("inquiry notification includes submitted fields, upload link, and customer reply-to", async () => {
+    const attachmentUrl = "/uploads/images/123e4567-e89b-42d3-a456-426614174000.pdf";
+    const response = await request(app).post("/api/inquiries").send({
+      name: "QA Customer",
+      email: "qa.customer@example.com",
+      phone: "+1 212 555 0147",
+      company: "QA Plant",
+      brand: "Grasso",
+      model: "RC11",
+      part_name: "Valve plate",
+      quantity: 2,
+      urgency: "Urgent — please advise options",
+      destination_country: "Canada",
+      message: "Confirm compatibility with the attached drawing.",
+      attachment_url: attachmentUrl,
+    });
+
+    expect(response.status).toBe(201);
+    const [, emailRequest] = global.fetch.mock.calls[0];
+    const emailPayload = JSON.parse(emailRequest.body);
+    expect(emailPayload).toMatchObject({
+      "Customer / Plant Name": "QA Customer",
+      company: "QA Plant",
+      email: "qa.customer@example.com",
+      phone: "+1 212 555 0147",
+      brand: "Grasso",
+      model: "RC11",
+      part_name: "Valve plate",
+      quantity: 2,
+      urgency: "Urgent — please advise options",
+      destination_country: "Canada",
+      attached_file: attachmentUrl,
+      _replyto: "qa.customer@example.com",
+    });
+    expect(emailPayload.message).toContain("Confirm compatibility with the attached drawing.");
+  });
+
   test("inquiry rejects invalid quantity values", async () => {
     const res = await request(app).post("/api/inquiries").send({
       name: "QA Tester",
@@ -322,6 +393,29 @@ describe("API Endpoints", () => {
     expect(response.status).toBe(201);
     expect(response.body.quoteId).toBe("EE-QT-1");
     expect(response.body.notification.success).toBe(true);
+    const emailPayload = JSON.parse(global.fetch.mock.calls.at(-1)[1].body);
+    expect(emailPayload.items_requested).toBe(
+      "Valve plate (Qty: 2, Make: Grasso)"
+    );
+  });
+
+  test("quotation email includes each requested item and its quantity", async () => {
+    const response = await request(app).post("/api/client/quotation").send({
+      customer_name: "Cart QA Customer",
+      email: "cart@example.com",
+      product_id: 1,
+      quantity: 5,
+      items: [
+        { name: "Cylinder liner", quantity: 2, brand: "Grasso" },
+        { name: "Piston ring set", quantity: 3, brand: "Sabroe" },
+      ],
+    });
+
+    expect(response.status).toBe(201);
+    const emailPayload = JSON.parse(global.fetch.mock.calls.at(-1)[1].body);
+    expect(emailPayload.items_requested).toBe(
+      "Cylinder liner (Qty: 2, Make: Grasso); Piston ring set (Qty: 3, Make: Sabroe)"
+    );
   });
 
   test("saved quotation succeeds when notification delivery fails", async () => {

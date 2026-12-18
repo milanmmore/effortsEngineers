@@ -1,0 +1,43 @@
+{
+  "status": "signed_off",
+  "audit_date": "2026-12-17",
+  "source": "Database/Efforts_Engineers_Parts_Photo_Master_Sheet.xlsx",
+  "scope": [
+    "Grasso",
+    "Kirloskar"
+  ],
+  "model_lists": {
+    "Grasso": {
+      "model_count": 34,
+      "seed_match": true
+    },
+    "Kirloskar": {
+      "model_count": 21,
+      "seed_match": true
+    }
+  },
+  "categories": {
+    "count": 17,
+    "codes": [
+      "CLN",
+      "PST",
+      "PRG",
+      "CRD",
+      "CRK",
+      "PIN",
+      "BRG",
+      "SVP",
+      "DVA",
+      "VSP",
+      "HDC",
+      "GSK",
+      "OPA",
+      "SHS",
+      "FLT",
+      "ULD",
+      "SAF"
+    ]
+  },
+  "result": "pass",
+  "notes": "Master-sheet model lists and all 17 category codes match Database/02_seed.sql; placeholder model rows were removed."
+}
