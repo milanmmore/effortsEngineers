@@ -8,7 +8,7 @@ BEGIN;
 
 -- 1. Carrier 06E Series
 UPDATE products
-SET compatible_models = NULL
+SET compatible_models = '06E 150, 06E 165, 06E 175, 06E 199, 06E 250, 06E 265, 06E 275, 06E 299'
 WHERE (brand ILIKE 'Carrier%' AND series ILIKE '%06E%')
   AND (
     compatible_models IS NULL
@@ -26,7 +26,7 @@ WHERE (brand ILIKE 'Grasso%' AND series ILIKE '%V HP%')
 
 -- 3. Sabroe HPO and HPC Series
 UPDATE products
-SET compatible_models = 'HPO 24'
+SET compatible_models = 'HPO 24, HPO 26, HPO 28, HPC 24, HPC 26, HPC 28'
 WHERE (brand ILIKE 'Sabroe%' AND series ILIKE '%HPO%')
   AND (
     compatible_models ILIKE '%HPO / HPC%'
