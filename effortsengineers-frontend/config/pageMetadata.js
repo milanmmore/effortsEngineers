@@ -29,7 +29,7 @@ const pageMetadata = {
   services: {
     path: "/services",
     title: "Compressor Services & Coordination | Efforts Engineers",
-    description: "Explore compressor assessment, reverse-engineering, and overhaul coordination arranged with external specialists. Project scope and capability are confirmed per enquiry.",
+    description: "Explore compressor assessment, reverse-engineering, and overhaul coordination arranged with external specialists.",
   },
   warranty: {
     path: "/warranty",

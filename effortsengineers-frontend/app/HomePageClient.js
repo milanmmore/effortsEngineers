@@ -86,11 +86,15 @@ export default function HomePageClient({ brandRangesSection }) {
               Share the compressor make, model, serial number, and part reference. We coordinate with suppliers to confirm compatibility, availability, pricing, and dispatch estimates.
             </p>
             <div className="hero-cta-row">
-              <Link href="/services" className="btn btn-primary hero-btn">
+              <button
+                type="button"
+                onClick={() => setIsDrawerOpen(true)}
+                className="btn btn-primary hero-btn"
+              >
+                Request a Quote
+              </button>
+              <Link href="/services" className="btn btn-amber hero-btn">
                 Our Services
-              </Link>
-              <Link href="/contact" className="btn btn-amber hero-btn">
-                Contact Us
               </Link>
             </div>
 
@@ -106,7 +110,7 @@ export default function HomePageClient({ brandRangesSection }) {
               </div>
               <div className="hero-stat-item">
                 <dt style={{ fontSize: "1.02rem", lineHeight: 1.25 }}>Enquiry Support</dt>
-                <dd style={{ textTransform: "none", letterSpacing: "normal", fontSize: "0.78rem" }}>Availability confirmed per order</dd>
+                <dd style={{ textTransform: "none", letterSpacing: "normal", fontSize: "0.78rem" }}>Technical Requirements Reviewed</dd>
               </div>
               <div className="hero-stat-item">
                 <dt style={{ fontSize: "1.02rem", lineHeight: 1.25 }}>Customer Focused</dt>

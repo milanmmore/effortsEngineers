@@ -51,7 +51,7 @@ export default function ProductDetailClient({ product: rawProduct, backHref = "/
             </p>
           )}
           <p className="product-detail-note">
-            Pricing, availability, and dispatch lead times are confirmed on request per enquiry.
+            Pricing, availability, and dispatch lead times are provided in the quotation.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => addItem(product)}>
             Add to Quote

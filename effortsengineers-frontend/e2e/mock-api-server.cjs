@@ -3,7 +3,7 @@ const { URL } = require("node:url");
 
 const brands = ["Grasso", "Sabroe", "Kirloskar", "Vilter", "Mycom", "Carrier"];
 const categories = ["Cylinder Liner", "Piston Ring Set"];
-const products = Array.from({ length: 24 }, (_, index) => {
+const products = Array.from({ length: 496 }, (_, index) => {
   const id = index + 1;
   const brand = brands[index % brands.length];
   const category = categories[index % categories.length];
@@ -83,6 +83,19 @@ const server = http.createServer(async (request, response) => {
       total: filtered.length,
       totalPages: Math.ceil(filtered.length / pageSize),
     });
+    return;
+  }
+  if (
+    url.pathname.startsWith("/api/catalog/") &&
+    request.method === "GET"
+  ) {
+    const id = Number(url.pathname.split("/").at(-1));
+    const product = products.find((item) => item.id === id);
+    if (product) {
+      sendJson(response, 200, product);
+    } else {
+      sendJson(response, 404, { message: "Product not found." });
+    }
     return;
   }
   if (url.pathname === "/api/client/quotation" && request.method === "POST") {

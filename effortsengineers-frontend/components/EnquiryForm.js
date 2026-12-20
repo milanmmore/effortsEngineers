@@ -59,7 +59,7 @@ const labelStyle = {
 export default function EnquiryForm({
   source = "Website enquiry",
   title = "Send a Technical Requirement / RFQ",
-  description = "Share your compressor and part details. Availability, pricing, dispatch estimates, and applicable warranty terms are confirmed per order.",
+  description = "Share your compressor and part details. Our team will review fitment and sourcing options.",
   warranty = false,
   initialBrand = "",
   initialPartName = "",

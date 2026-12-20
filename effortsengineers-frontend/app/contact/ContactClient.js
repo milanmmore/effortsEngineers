@@ -11,7 +11,7 @@ export default function ContactClient({ initialBrand = "", initialPartName = "" 
         <span className="eyebrow">Contact & Technical Enquiries</span>
         <h1 className="section-title"><b>Contact</b> Efforts Engineers</h1>
         <p className="section-desc">
-          Send compressor, spare-part, or export requirements to our team. Availability, pricing, dispatch estimates, and applicable warranty terms are confirmed per order.
+          Send compressor, spare-part, or export requirements to our team.
         </p>
         <div className="separator-line" />
       </div>

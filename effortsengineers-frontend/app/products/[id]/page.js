@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
     const displayName = getProductDetailTitle(product);
     const title = `${displayName} | Efforts Engineers`;
     const description = product.description ||
-      `${displayName} compressor spare part. Compatibility, availability, pricing, and dispatch are confirmed per enquiry.`;
+      `${displayName} compressor spare part. Review compatibility, specifications, and sourcing options.`;
     const canonical = new URL(`/products/${id}`, SITE_ORIGIN).toString();
     let socialImage;
     if (product.image_url && !/\/components\.jpeg(?:[?#]|$)/i.test(product.image_url)) {

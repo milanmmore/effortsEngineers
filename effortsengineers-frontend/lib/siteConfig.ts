@@ -133,6 +133,26 @@ const secondaryEmail =
 const defaultBusinessHours = "Mon – Sat: 09:30 – 18:30 IST (Closed on Sundays)";
 const businessHours = (process.env.NEXT_PUBLIC_BUSINESS_HOURS || defaultBusinessHours).trim();
 
+const normalizeProfileUrl = (value?: string) => {
+  if (!value) return "";
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+};
+
+const linkedInUrl = normalizeProfileUrl(process.env.NEXT_PUBLIC_LINKEDIN_URL);
+const googleBusinessUrl = normalizeProfileUrl(process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_PROFILE_URL);
+const marketplaceLinks = (process.env.NEXT_PUBLIC_B2B_LISTING_URLS || "")
+  .split(",")
+  .map((value, index) => ({
+    label: `Marketplace listing${index + 1 > 1 ? ` ${index + 1}` : ""}`,
+    url: normalizeProfileUrl(value),
+  }))
+  .filter(({ url }) => Boolean(url));
+
 export const CONTACT_DETAILS = {
   phone: whatsappNumber,
   phoneRaw: rawPhone,
@@ -157,7 +177,7 @@ export const CONTACT_DETAILS = {
     {
       id: "workshop",
       shop: "Shop No. 11",
-      role: "Workshop & Sourcing Coordination",
+      role: "Sourcing Coordination",
       address: workshopAddress,
       mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(workshopAddress)}`,
     },
@@ -167,12 +187,13 @@ export const CONTACT_DETAILS = {
       label: "Facebook",
       url: "https://www.facebook.com/effortsengg/",
     },
-    ...(process.env.NEXT_PUBLIC_LINKEDIN_URL
-      ? [{ label: "LinkedIn", url: process.env.NEXT_PUBLIC_LINKEDIN_URL }]
+    ...(linkedInUrl
+      ? [{ label: "LinkedIn", url: linkedInUrl }]
       : []),
-    ...(process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_PROFILE_URL
-      ? [{ label: "Google Business Profile", url: process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_PROFILE_URL }]
+    ...(googleBusinessUrl
+      ? [{ label: "Google Business Profile", url: googleBusinessUrl }]
       : []),
+    ...marketplaceLinks,
   ] as ProfileLink[],
   exportDestinationCount: 29,
 };
@@ -205,7 +226,7 @@ export const LEGAL_DETAILS: LegalDetails = {
 // 3. TOP ANNOUNCEMENT BAR
 // ---------------------------------------------------------------------------
 export const TOP_BAR_CONFIG = {
-  announcement: "Availability and dispatch estimates are confirmed per order",
+  announcement: "Industrial compressor parts sourcing and coordination",
   phone: CONTACT_DETAILS.phone,
   phoneRaw: CONTACT_DETAILS.phoneRaw,
   email: CONTACT_DETAILS.primaryEmail,
@@ -304,7 +325,7 @@ export const OTHER_SOURCED_BRANDS: BrandItem[] = [
 export const ALL_BRANDS: BrandItem[] = [
   ...CATALOG_BRANDS,
   ...OTHER_SOURCED_BRANDS,
-];
+].sort((left, right) => left.name.localeCompare(right.name));
 
 export const ENQUIRY_BRANDS: BrandItem[] = [
   ...ALL_BRANDS,
@@ -330,7 +351,7 @@ export const FOOTER_QUICK_LINKS = [
 // ---------------------------------------------------------------------------
 // 7. GLOBAL REACH & EXPORT LOGISTICS CONFIGURATION
 // ---------------------------------------------------------------------------
-const DEFAULT_TRANSIT_LABEL = "Air & Sea — confirmed per order";
+const DEFAULT_TRANSIT_LABEL = "Air & Sea — route and schedule checked";
 
 export const EXPORT_DESTINATIONS: ExportDestination[] = [
   { region: "Middle East & Gulf", countries: "UAE, Saudi Arabia, Oman, Qatar, Kuwait, Bahrain", transit: DEFAULT_TRANSIT_LABEL },
@@ -421,7 +442,7 @@ export const EXPORT_STATS: ExportStat[] = [
 
 export const EXPORT_LOGISTICS: ExportLogistics = {
   hubOrigin: "Based in Pune with access to Mumbai air cargo and Nhava Sheva (JNPT) port routes. Dispatch schedules and transit depend on confirmed availability, carriers, customs, and destination.",
-  transitDisclaimer: "Dispatch schedules and transit estimates are confirmed per order and depend on order processing, carrier schedules, customs clearance, and destination.",
+  transitDisclaimer: "Dispatch schedules and transit estimates depend on order processing, carrier schedules, customs clearance, and destination.",
 };
 
 export const GLOBAL_REACH_CONFIG: GlobalReachConfig = {
