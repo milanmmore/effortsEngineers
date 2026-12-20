@@ -92,7 +92,7 @@ export default async function ProductsPage({ searchParams }) {
     "@type": "CollectionPage",
     name: "Industrial Compressor Spare Parts Catalog",
     description:
-      "Browse replacement compressor spare parts organised by brand, series, and component category. Compatibility, availability, and pricing are confirmed per enquiry.",
+      "Browse replacement compressor spare parts organised by brand, series, and component category.",
     url: new URL(
       initialPage === 1 ? "/products" : `/products?page=${initialPage}`,
       SITE_ORIGIN

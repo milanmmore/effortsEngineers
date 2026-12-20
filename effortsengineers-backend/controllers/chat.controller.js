@@ -167,7 +167,7 @@ export const processChatMessage = asyncHandler(async (req, res) => {
       const partsList = matchedItems.map((p) => `- ${p.name} (Part #${p.partNo})`).join("\n");
 
       return res.json({
-        reply: `Here are ${brandName} compressor ${partType}spares we can help source (compatibility and availability confirmed per enquiry):\n${partsList}\n\nWould you like a quotation?`,
+        reply: `Here are ${brandName} compressor ${partType}spares we can help source:\n${partsList}\n\nWould you like a quotation?`,
         timestamp: new Date().toISOString(),
         suggestions: ["Request Instant Quote", "Check Ready Stock", "WhatsApp Engineer"],
       });

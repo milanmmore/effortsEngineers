@@ -187,7 +187,7 @@ function ProductsContent({
         <span className="eyebrow">Replacement Spares Guide</span>
         <h1 className="section-title"><b>Compressor Spares</b> Catalog</h1>
         <p className="section-desc">
-          Browse replacement components organised by compressor brand, series, and part category. Availability, specifications, and quotations are confirmed per enquiry—share your equipment nameplate or part reference with our engineering desk.
+          Browse replacement components organised by compressor brand, series, and part category. Share your equipment nameplate or part reference with our engineering desk.
         </p>
         <div className="separator-line" />
       </div>
@@ -257,7 +257,7 @@ function ProductsContent({
 
       <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", marginBottom: "25px", fontSize: "0.85rem", alignItems: "center" }}>
         <span style={{ fontWeight: 700, color: "var(--navy)" }}>
-          Availability, pricing, and dispatch lead times are confirmed on request per enquiry.
+          Product specifications and sourcing options are reviewed per requirement.
         </span>
         <span style={{ marginLeft: "auto", color: "var(--text-muted)", fontWeight: 600 }}>
           Showing {products.length} on this page of {total} matching products
@@ -358,6 +358,14 @@ function ProductsContent({
                   </dl>
                 )}
                 <div className="product-card-bottom">
+                  <Link
+                    href={buildProductDetailHref(item.id, { brand: selectedBrand, category: selectedCategory, page, q: searchTerm })}
+                    className="btn btn-outline"
+                    style={{ padding: "8px 16px", fontSize: "0.85rem" }}
+                    aria-label={`View details for ${getProductCardTitle(item)}${item.part_number ? `, part number ${item.part_number}` : ""}`}
+                  >
+                    View details
+                  </Link>
                   <button
                     onClick={() => addItem(item)}
                     className="btn btn-primary"

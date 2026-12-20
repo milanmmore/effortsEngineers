@@ -63,6 +63,8 @@ export default function ProductImage({ src, alt, label, category }) {
       alt={isRepresentative
         ? `Representative ${category || label || "compressor spare"} image, not product-specific`
         : alt || `${label || "Compressor spare"} photo`}
+      loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
     />
   );
