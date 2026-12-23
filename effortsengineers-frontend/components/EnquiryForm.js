@@ -303,7 +303,7 @@ export default function EnquiryForm({
                   required
                   minLength={7}
                   maxLength={40}
-                  pattern="\+?[0-9][0-9\s().-]{5,38}[0-9]"
+                  pattern="\+?[0-9][0-9\s().\-]{5,38}[0-9]"
                   title="Enter a valid phone number with 7 to 20 digits"
                   value={formData.phone}
                   onChange={updateField}

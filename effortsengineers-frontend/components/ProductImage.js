@@ -58,14 +58,19 @@ export default function ProductImage({ src, alt, label, category }) {
   }
 
   return (
-    <img
-      src={effectiveSrc}
-      alt={isRepresentative
-        ? `Representative ${category || label || "compressor spare"} image, not product-specific`
-        : alt || `${label || "Compressor spare"} photo`}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
+    <>
+      <img
+        src={effectiveSrc}
+        alt={isRepresentative
+          ? `Representative ${category || label || "compressor spare"} image, not product-specific`
+          : alt || `${label || "Compressor spare"} photo`}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+      {isRepresentative && (
+        <span className="representative-photo-label">Representative image</span>
+      )}
+    </>
   );
 }
