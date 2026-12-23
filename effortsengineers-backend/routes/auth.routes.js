@@ -11,7 +11,7 @@ import {
 } from "../controllers/auth.controller.js";
 import db from "../config/db.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { requireAuth } from "../middleware/auth.js";
+import { optionalAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -30,7 +30,8 @@ router.post("/forgot-password", makeRateLimit(5, 60 * 60 * 1000), forgotPassword
 router.post("/reset-password", makeRateLimit(10), resetPassword);
 router.post("/logout", logout);
 router.post("/refresh", refresh);
-router.get("/profile", requireAuth, asyncHandler(async (req, res) => {
+router.get("/profile", optionalAuth, asyncHandler(async (req, res) => {
+  if (!req.user) return res.status(204).end();
   const result = await db.query(
     "SELECT id, name, username, email, role FROM users WHERE id = $1 LIMIT 1",
     [req.user.id]

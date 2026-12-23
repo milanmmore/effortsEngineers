@@ -14,21 +14,37 @@ export default function robots() {
     };
   }
 
+  const disallow = [
+    "/admin",
+    "/admin/",
+    "/client",
+    "/client/",
+    "/auth",
+    "/auth/",
+    "/api",
+    "/api/",
+  ];
+
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/admin",
-        "/admin/",
-        "/client",
-        "/client/",
-        "/auth",
-        "/auth/",
-        "/api",
-        "/api/",
-      ],
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow,
+      },
+      {
+        userAgent: [
+          "GPTBot",
+          "ChatGPT-User",
+          "ClaudeBot",
+          "PerplexityBot",
+          "Google-Extended",
+          "CCBot",
+        ],
+        allow: "/",
+        disallow,
+      },
+    ],
     sitemap: new URL("/sitemap.xml", SITE_ORIGIN).toString(),
   };
 }

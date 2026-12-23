@@ -126,3 +126,34 @@ describe("POST /api/auth/refresh", () => {
     expect(res.body.message).toMatch(/User account no longer exists/i);
   });
 });
+
+describe("GET /api/auth/profile", () => {
+  test("returns 204 without a session token", async () => {
+    const res = await request(app).get("/api/auth/profile");
+    expect(res.status).toBe(204);
+    expect(res.text).toBe("");
+  });
+
+  test("returns the user for a valid session token", async () => {
+    const activeToken = signToken({ id: 10, role: "client", email: "refresh@example.com" });
+    const res = await request(app)
+      .get("/api/auth/profile")
+      .set("Authorization", `Bearer ${activeToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({
+      id: 10,
+      name: "Refresh Test User",
+      email: "refresh@example.com",
+      role: "client",
+    });
+  });
+
+  test("returns 401 for an invalid session token", async () => {
+    const res = await request(app)
+      .get("/api/auth/profile")
+      .set("Authorization", "Bearer invalid-garbage-token");
+
+    expect(res.status).toBe(401);
+  });
+});
