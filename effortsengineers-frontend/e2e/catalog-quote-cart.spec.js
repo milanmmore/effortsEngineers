@@ -193,3 +193,31 @@ test("Shop No. 11 is labeled as sourcing coordination, not an in-house workshop"
     name: /Shop No\. 11 · Workshop/,
   })).toHaveCount(0);
 });
+
+test("Custom Sourcing paragraph starts with the shared years-in-business copy", async ({ page }) => {
+  await page.goto("/productsourcing");
+
+  await expect(page.getByText(
+    "Compressor spares and service coordination since 1986. We source replacement and compatible parts through a supplier network",
+    { exact: false }
+  )).toBeVisible();
+  await expect(page.getByText(/^\. We source/)).toHaveCount(0);
+});
+
+test("public page session bootstrap uses a silent anonymous response", async ({ page }) => {
+  let profileRequests = 0;
+  let refreshRequests = 0;
+  await page.route("**/api/auth/profile", async (route) => {
+    profileRequests += 1;
+    await route.fulfill({ status: 204 });
+  });
+  await page.route("**/api/auth/refresh", async (route) => {
+    refreshRequests += 1;
+    await route.fulfill({ status: 401, body: JSON.stringify({ message: "Session expired" }) });
+  });
+
+  await page.goto("/");
+
+  await expect.poll(() => profileRequests).toBeGreaterThan(0);
+  expect(refreshRequests).toBe(0);
+});

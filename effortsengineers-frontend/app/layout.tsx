@@ -49,6 +49,12 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Efforts Engineers | Industrial Compressor Spare Parts",
+    description: "Compressor spares across 17 industrial makes including Grasso, Kirloskar, Carrier, Sabroe, Mycom, and Vilter.",
+    images: [new URL("/images/hero-industrial.jpg", SITE_ORIGIN).toString()],
+  },
   alternates: {
     canonical: new URL("/", SITE_ORIGIN).toString(),
   },

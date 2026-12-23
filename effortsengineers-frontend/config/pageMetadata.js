@@ -133,6 +133,7 @@ export function getPageMetadata(pageKey) {
   }
 
   const shouldNoIndex = !IS_INDEXING_ENABLED || Boolean(page.noindex);
+  const canonical = new URL(page.path, SITE_ORIGIN).toString();
 
   return {
     title: page.title,
@@ -141,7 +142,26 @@ export function getPageMetadata(pageKey) {
       ? { index: false, follow: false }
       : { index: true, follow: true },
     alternates: {
-      canonical: new URL(page.path, SITE_ORIGIN).toString(),
+      canonical,
+    },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title: page.title,
+      description: page.description,
+      siteName: "Efforts Engineers",
+      images: [
+        {
+          url: new URL("/images/hero-industrial.jpg", SITE_ORIGIN).toString(),
+          alt: "Industrial compressor spare parts",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: page.title,
+      description: page.description,
+      images: [new URL("/images/hero-industrial.jpg", SITE_ORIGIN).toString()],
     },
   };
 }

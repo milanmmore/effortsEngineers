@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import Link from "next/link";
 import { QuoteContext } from "@/context/QuoteContext";
 import EnquiryForm from "@/components/EnquiryForm";
-import CONTACT_CONFIG from "@/config/contactConfig";
+import SITE_CONFIG from "@/config/site";
 import HowItWorks from "@/components/HowItWorks";
 
 export default function ProductSourcingClient({ brandRangesSection }) {
@@ -24,10 +24,10 @@ export default function ProductSourcingClient({ brandRangesSection }) {
         <div>
           <span className="eyebrow" style={{ color: "var(--primary)" }}>Supplier & Manufacturing Partner Network</span>
           <h2 style={{ fontSize: "2rem", lineHeight: 1.2, marginBottom: "18px" }}>
-            The Part You Need Is Just One Conversation Away.
+            We Can Review Your Part Requirement.
           </h2>
           <p style={{ color: "var(--text-muted)", fontSize: "1rem", lineHeight: 1.7, marginBottom: "16px" }}>
-            {CONTACT_CONFIG.yearsInBusinessText}. We source replacement and compatible parts through a supplier network and can coordinate partner manufacturing when required. Products are not represented as OEM-branded unless explicitly stated in the quotation.
+            {SITE_CONFIG.yearsInBusinessText}. We source replacement and compatible parts through a supplier network and can coordinate partner manufacturing when required. Products are not represented as OEM-branded unless explicitly stated in the quotation.
           </p>
           <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "25px" }}>
             <Link href="/contact" className="btn btn-primary">
