@@ -28,6 +28,7 @@ test("catalog pagination stays bounded and mobile-friendly at 496 products", asy
   await expect(page.getByText("Showing 24 on this page of 496 matching products")).toBeVisible();
   await expect(page.getByRole("link", { name: "Catalog page 2", exact: true })).toBeVisible();
   await expect(page.locator(".product-thumb img").first()).toHaveAttribute("loading", "lazy");
+  await expect(page.locator(".representative-photo-label").first()).toHaveText("Representative image");
 
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth
