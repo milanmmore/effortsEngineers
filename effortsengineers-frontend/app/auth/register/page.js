@@ -89,7 +89,7 @@ export default function RegisterPage() {
             <Link
               href="/auth/login"
               style={{
-                color: "#0284c7",
+                color: "var(--primary)",
                 fontWeight: 800,
                 textDecoration: "underline",
                 fontSize: "1rem",

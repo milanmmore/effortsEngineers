@@ -412,7 +412,7 @@ export default function EnquiryForm({
                       : "Submit Urgent RFQ →"}
             </button>
             <p style={{ margin: "4px 0 0", fontSize: "0.78rem", color: "var(--text-muted)", textAlign: "center" }}>
-              By submitting, you agree to our <a href="/terms" style={{ color: "var(--primary)" }}>Terms &amp; Conditions</a> and <a href="/privacy" style={{ color: "var(--primary)" }}>Privacy Policy</a>.
+              By submitting, you agree to our <a href="/terms" style={{ color: "var(--primary-dark)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: "3px" }}>Terms &amp; Conditions</a> and <a href="/privacy" style={{ color: "var(--primary-dark)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: "3px" }}>Privacy Policy</a>.
             </p>
           </form>
         </>

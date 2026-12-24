@@ -113,10 +113,10 @@ export default function Footer() {
             Manufacturer names, logos, and part numbers are used only to identify products. All third-party trademarks remain the property of their respective owners.
           </div>
           <nav className="footer-social-links" aria-label="Business profiles">
-            <Link href="/privacy" style={{ color: "#94a3b8", marginRight: "12px", textDecoration: "underline" }}>
+            <Link href="/privacy" style={{ color: "#cbd5e1", marginRight: "12px", textDecoration: "underline", textUnderlineOffset: "3px" }}>
               Privacy Policy
             </Link>
-            <Link href="/terms" style={{ color: "#94a3b8", marginRight: "18px", textDecoration: "underline" }}>
+            <Link href="/terms" style={{ color: "#cbd5e1", marginRight: "18px", textDecoration: "underline", textUnderlineOffset: "3px" }}>
               Terms &amp; Conditions
             </Link>
             {siteConfig.profileLinks
