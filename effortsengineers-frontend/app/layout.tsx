@@ -24,7 +24,7 @@ const localBusinessData = {
   }),
   address: {
     "@type": "PostalAddress",
-    streetAddress: siteConfig.address,
+    streetAddress: siteConfig.address.replace(/,\s*Pune\b.*$/i, "").trim(),
     addressLocality: "Pune",
     addressRegion: "Maharashtra",
     postalCode: "411016",
