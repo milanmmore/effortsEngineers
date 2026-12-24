@@ -14,7 +14,7 @@ export default function Footer() {
         <div className="footer-grid">
           {/* Column 1: Company Profile */}
           <div className="footer-col">
-            <h4>{siteConfig.name}</h4>
+            <h2>{siteConfig.name}</h2>
             <p>
               Compressor spare-parts sourcing and service coordination for industrial refrigeration, cold-chain, marine HVAC, and process-gas applications.
             </p>
@@ -30,7 +30,7 @@ export default function Footer() {
 
           {/* Column 2: Compatible Compressor Brands (All 17 Brands) */}
           <div className="footer-col">
-            <h4>Brands We Source</h4>
+            <h2>Brands We Source</h2>
             <ul>
               {siteConfig.brands.map(({ name, label }) => {
                 const href = catalogBrandNames.has(name)
@@ -47,7 +47,7 @@ export default function Footer() {
 
           {/* Column 3: Quick Links & Documentation */}
           <div className="footer-col">
-            <h4>Quick Links &amp; Documentation</h4>
+            <h2>Quick Links &amp; Documentation</h2>
             <ul>
               {siteConfig.quickLinks.map(({ href, label }) => (
                 <li key={href}>
@@ -59,7 +59,7 @@ export default function Footer() {
 
           {/* Column 4: Pune Locations & Contact */}
           <div className="footer-col">
-            <h4>Pune Locations &amp; Contact</h4>
+            <h2>Pune Locations &amp; Contact</h2>
             {siteConfig.locations.map((location) => (
               <p key={location.id} style={{ marginBottom: "12px" }}>
                 <InterfaceIcon name="building" size={15} /> <strong>{location.shop} · {location.role}:</strong><br />

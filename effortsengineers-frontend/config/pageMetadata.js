@@ -9,12 +9,12 @@ const pageMetadata = {
   contact: {
     path: "/contact",
     title: "Contact Efforts Engineers in Pune | Compressor Parts Enquiries",
-    description: "Contact our Pune team about compressor spare parts, sourcing, quotations, or engineering coordination. Share a model number, part reference, photo, or drawing.",
+    description: "Contact our Pune team for compressor spare parts, sourcing, quotations, or coordination. Share a model number, part reference, photo, or drawing.",
   },
   products: {
     path: "/products",
     title: "Industrial Compressor Spare Parts Catalog | Efforts Engineers",
-    description: "Browse replacement compressor spare parts by brand, model series, and component category. Request a quote to confirm compatibility, availability, pricing, and delivery.",
+    description: "Browse replacement compressor spare parts by brand, model series, and category. Request a quote for compatibility, availability, and pricing.",
   },
   globalReach: {
     path: "/global-reach",

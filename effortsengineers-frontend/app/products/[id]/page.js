@@ -39,6 +39,10 @@ export async function generateMetadata({ params }) {
         console.warn(`Ignoring invalid social image URL for product ${id}.`);
       }
     }
+    const defaultSocialImage = new URL("/images/hero-industrial.jpg", SITE_ORIGIN).toString();
+    const ogImage = socialImage
+      ? { url: socialImage, alt: displayName }
+      : { url: defaultSocialImage, alt: "Industrial compressor spare parts" };
     return {
       title,
       description,
@@ -52,7 +56,13 @@ export async function generateMetadata({ params }) {
         title,
         description,
         siteName: "Efforts Engineers",
-        ...(socialImage && { images: [socialImage] }),
+        images: [ogImage],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [ogImage.url],
       },
     };
   } catch (error) {
@@ -95,6 +105,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
+    url: new URL(`/products/${id}`, SITE_ORIGIN).toString(),
     name: displayName,
     description: product.description || undefined,
     category: product.category || undefined,
