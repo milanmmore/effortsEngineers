@@ -13,12 +13,15 @@ export async function generateMetadata({ searchParams }) {
   const requestedPage = Number(params?.page);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 1 ? requestedPage : 1;
   const hasFilters = Boolean(params?.brand || params?.category || params?.q);
-  const canonicalPath = "/products";
+  const canonicalPath = page > 1 && !hasFilters ? `/products?page=${page}` : "/products";
   const title = page > 1
-    ? `Industrial Compressor Spare Parts Catalog – Page ${page} | Efforts Engineers`
+    ? `Compressor Spares Catalog – Page ${page} | Efforts Engineers`
     : "Industrial Compressor Spare Parts Catalog | Efforts Engineers";
-  const description = "Browse replacement compressor spare parts by brand, model series, and component category. Request a quote to confirm compatibility, availability, pricing, and delivery.";
+  const description = page > 1
+    ? `Browse page ${page} of our replacement compressor spare parts catalog by brand, model series, and category. Request a quote for pricing and stock.`
+    : "Browse replacement compressor spare parts by brand, model series, and category. Request a quote for compatibility, availability, and pricing.";
   const canonical = new URL(canonicalPath, SITE_ORIGIN).toString();
+  const socialImage = new URL("/images/hero-industrial.jpg", SITE_ORIGIN).toString();
 
   const robots = !IS_INDEXING_ENABLED
     ? { index: false, follow: false }
@@ -31,7 +34,25 @@ export async function generateMetadata({ searchParams }) {
     description,
     alternates: { canonical },
     robots,
-    openGraph: { type: "website", url: canonical, title, description, siteName: "Efforts Engineers" },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      title,
+      description,
+      siteName: "Efforts Engineers",
+      images: [
+        {
+          url: socialImage,
+          alt: "Industrial compressor spare parts",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [socialImage],
+    },
   };
 }
 

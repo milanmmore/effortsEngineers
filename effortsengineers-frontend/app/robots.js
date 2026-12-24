@@ -23,6 +23,8 @@ export default function robots() {
     "/auth/",
     "/api",
     "/api/",
+    "/dev",
+    "/dev/",
   ];
 
   return {

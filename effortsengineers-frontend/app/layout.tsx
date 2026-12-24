@@ -16,6 +16,8 @@ const localBusinessData = {
   "@type": ["Organization", "LocalBusiness"],
   name: siteConfig.name,
   url: SITE_ORIGIN,
+  logo: new URL("/images/efforts-logo.jpg", SITE_ORIGIN).toString(),
+  image: new URL("/images/hero-industrial.jpg", SITE_ORIGIN).toString(),
   telephone: siteConfig.phone,
   email: siteConfig.primaryEmail,
   sameAs: siteConfig.profileLinks.map(({ url }) => url),
