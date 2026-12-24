@@ -35,6 +35,12 @@ const nextConfig = {
     unoptimized: true,
   },
   async headers() {
+    const publicDocumentCacheControl = {
+      key: "Cache-Control",
+      value: "public, max-age=0, must-revalidate",
+    };
+    const publicPageSource = "/((?!api|_next|admin|client|auth|llms\\.txt|robots\\.txt|sitemap\\.xml).*)";
+
     return [
       {
         source: "/:path*",
@@ -44,6 +50,16 @@ const nextConfig = {
             ? []
             : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
         ],
+      },
+      {
+        source: publicPageSource,
+        has: [{ type: "header", key: "accept", value: ".*text/html.*" }],
+        headers: [publicDocumentCacheControl],
+      },
+      {
+        source: publicPageSource,
+        has: [{ type: "header", key: "rsc", value: "1" }],
+        headers: [publicDocumentCacheControl],
       },
     ];
   },

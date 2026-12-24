@@ -84,8 +84,8 @@ export default function PrivacyPage() {
             <p style={{ margin: "0 0 6px" }}><strong>{legalDetails.legalEntityName}</strong></p>
             <p style={{ margin: "0 0 6px" }}>GSTIN: {legalDetails.gstin}</p>
             <p style={{ margin: "0 0 6px" }}>{CONTACT_CONFIG.address}</p>
-            <p style={{ margin: "0 0 6px" }}>Email: <a href={`mailto:${CONTACT_CONFIG.primaryEmail}`} style={{ color: "var(--primary, #0284c7)" }}>{CONTACT_CONFIG.primaryEmail}</a></p>
-            <p style={{ margin: 0 }}>Phone: <a href={`tel:${CONTACT_CONFIG.phoneRaw}`} style={{ color: "var(--primary, #0284c7)" }}>{CONTACT_CONFIG.phone}</a></p>
+            <p style={{ margin: "0 0 6px" }}>Email: <a href={`mailto:${CONTACT_CONFIG.primaryEmail}`} style={{ color: "var(--primary, #0369a1)", textDecoration: "underline", textUnderlineOffset: "3px" }}>{CONTACT_CONFIG.primaryEmail}</a></p>
+            <p style={{ margin: 0 }}>Phone: <a href={`tel:${CONTACT_CONFIG.phoneRaw}`} style={{ color: "var(--primary, #0369a1)", textDecoration: "underline", textUnderlineOffset: "3px" }}>{CONTACT_CONFIG.phone}</a></p>
           </div>
         </section>
       </div>

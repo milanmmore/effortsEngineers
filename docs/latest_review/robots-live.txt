@@ -1,0 +1,28 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /client
+Disallow: /client/
+Disallow: /auth
+Disallow: /auth/
+Disallow: /api
+Disallow: /api/
+
+User-Agent: GPTBot
+User-Agent: ChatGPT-User
+User-Agent: ClaudeBot
+User-Agent: PerplexityBot
+User-Agent: Google-Extended
+User-Agent: CCBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /client
+Disallow: /client/
+Disallow: /auth
+Disallow: /auth/
+Disallow: /api
+Disallow: /api/
+
+Sitemap: https://dev.effortsengineers.in/sitemap.xml
