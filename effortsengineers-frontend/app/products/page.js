@@ -141,10 +141,30 @@ export default async function ProductsPage({ searchParams }) {
     },
   };
   const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: new URL("/", SITE_ORIGIN).toString(),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Compressor Spare Parts Catalog",
+        item: new URL("/products", SITE_ORIGIN).toString(),
+      },
+    ],
+  };
+  const breadcrumbDataJson = JSON.stringify(breadcrumbData).replace(/</g, "\\u003c");
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbDataJson }} />
       <ProductsClient
         initialCatalog={initialCatalog}
         initialBrands={initialFilters?.brands || []}

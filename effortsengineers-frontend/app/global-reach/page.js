@@ -37,13 +37,13 @@ export default function GlobalReachPage() {
       </dl>
 
       {/* Global Export Network Table */}
-      <section style={{ background: "white", borderRadius: "12px", border: "1px solid var(--line)", padding: "35px", marginBottom: "60px", boxShadow: "var(--shadow-sm)" }}>
+      <section style={{ background: "white", borderRadius: "12px", border: "1px solid var(--line)", padding: "clamp(18px, 4vw, 35px)", marginBottom: "60px", boxShadow: "var(--shadow-sm)", maxWidth: "100%", minWidth: 0 }}>
         <h2 style={{ fontSize: "1.6rem", marginBottom: "14px" }}>International Export & Logistics Corridors</h2>
         <p style={{ color: "var(--text-muted)", marginBottom: "25px", fontSize: "0.95rem" }}>
           {EXPORT_LOGISTICS.hubOrigin}
         </p>
 
-        <div style={{ overflowX: "auto" }}>
+        <div style={{ overflowX: "auto", maxWidth: "100%", minWidth: 0 }}>
           <table className="quote-table">
             <thead>
               <tr>
@@ -121,9 +121,9 @@ export default function GlobalReachPage() {
               <span className="badge badge-primary cert-badge-pill">{cert.category}</span>
               <h3>{cert.title}</h3>
               <p>{cert.description}</p>
-              <div style={{ borderTop: "1px solid var(--line)", paddingTop: "14px", marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ borderTop: "1px solid var(--line)", paddingTop: "14px", marginTop: "auto", display: "flex", flexWrap: "wrap", gap: "10px", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontSize: "0.78rem", color: "var(--text-dim)", fontWeight: 600 }}>Availability varies</span>
-                <div style={{ display: "flex", gap: "8px" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                   <button
                     onClick={() => setSelectedCert(cert)}
                     className="btn btn-outline"

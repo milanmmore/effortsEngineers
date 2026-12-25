@@ -40,3 +40,9 @@ _archive/
 # Extra folders
 /docs/extra/*
 
+# e2e folder 
+e2e/node_modules/
+e2e/.auth/
+e2e/audit-results.json
+e2e/test-results/
+e2e/playwright-report/

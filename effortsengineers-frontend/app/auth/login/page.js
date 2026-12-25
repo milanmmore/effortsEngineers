@@ -45,6 +45,17 @@ export default function LoginPage() {
     window.history.replaceState({}, "", window.location.pathname);
   }, []);
 
+  useEffect(() => {
+    if (!showForgotModal) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setShowForgotModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showForgotModal]);
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -148,13 +159,13 @@ export default function LoginPage() {
         </div>
 
         {sessionExpiredNotice && !loginError && (
-          <div style={{ background: "#fffbeb", border: "1px solid #fcd34d", color: "#92400e", padding: "12px 16px", borderRadius: "8px", marginBottom: "18px", fontSize: "0.88rem" }}>
+          <div role="status" style={{ background: "#fffbeb", border: "1px solid #fcd34d", color: "#92400e", padding: "12px 16px", borderRadius: "8px", marginBottom: "18px", fontSize: "0.88rem" }}>
             ⏰ Your session has expired. Please sign in again to continue.
           </div>
         )}
 
         {loginError && (
-          <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", padding: "12px 16px", borderRadius: "8px", marginBottom: "18px", fontSize: "0.88rem" }}>
+          <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", padding: "12px 16px", borderRadius: "8px", marginBottom: "18px", fontSize: "0.88rem" }}>
             ⚠️ {loginError}
           </div>
         )}
@@ -173,9 +184,9 @@ export default function LoginPage() {
             />
           </label>
 
-          <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span>Password *</span>
+              <label htmlFor="login-password">Password *</label>
               <button
                 type="button"
                 onClick={() => {
@@ -192,7 +203,7 @@ export default function LoginPage() {
                   fontSize: "0.82rem",
                   fontWeight: 600,
                   cursor: "pointer",
-                  padding: 0,
+                  padding: "4px 2px",
                   textDecoration: "underline",
                 }}
               >
@@ -201,13 +212,14 @@ export default function LoginPage() {
             </div>
             <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
               <input
+                id="login-password"
                 type={showLoginPassword ? "text" : "password"}
                 required
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 style={{
-                  padding: "12px 42px 12px 14px",
+                  padding: "12px 46px 12px 14px",
                   border: "1px solid var(--line)",
                   borderRadius: "6px",
                   fontSize: "0.92rem",
@@ -217,24 +229,28 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowLoginPassword(!showLoginPassword)}
+                aria-label={showLoginPassword ? "Hide password" : "Show password"}
+                aria-pressed={showLoginPassword}
                 title={showLoginPassword ? "Hide password" : "Show password"}
                 style={{
                   position: "absolute",
-                  right: "12px",
+                  right: "6px",
                   background: "none",
                   border: "none",
                   cursor: "pointer",
                   color: "#64748b",
                   fontSize: "1.05rem",
-                  padding: "4px",
+                  minWidth: "36px",
+                  minHeight: "36px",
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
-                {showLoginPassword ? "👁️" : "🙈"}
+                <span aria-hidden="true">{showLoginPassword ? "👁️" : "🙈"}</span>
               </button>
             </div>
-          </label>
+          </div>
 
           <button
             type="submit"
@@ -275,6 +291,9 @@ export default function LoginPage() {
           onClick={() => setShowForgotModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="forgot-password-title"
             style={{
               background: "white",
               width: "100%",
@@ -287,22 +306,29 @@ export default function LoginPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               onClick={() => setShowForgotModal(false)}
+              aria-label="Close password reset dialog"
               style={{
                 position: "absolute",
-                top: "16px",
-                right: "16px",
+                top: "12px",
+                right: "12px",
                 background: "none",
                 border: "none",
                 fontSize: "1.2rem",
                 color: "var(--text-muted)",
                 cursor: "pointer",
+                minWidth: "36px",
+                minHeight: "36px",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              ✕
+              <span aria-hidden="true">✕</span>
             </button>
 
-            <h2 style={{ fontSize: "1.35rem", marginBottom: "6px", color: "var(--navy)" }}>
+            <h2 id="forgot-password-title" style={{ fontSize: "1.35rem", marginBottom: "6px", color: "var(--navy)" }}>
               {forgotStep === 1 ? "Reset Your Password" : "Set New Password"}
             </h2>
             <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginBottom: "18px" }}>
@@ -312,13 +338,13 @@ export default function LoginPage() {
             </p>
 
             {forgotError && (
-              <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", padding: "10px 14px", borderRadius: "8px", marginBottom: "14px", fontSize: "0.84rem" }}>
+              <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", padding: "10px 14px", borderRadius: "8px", marginBottom: "14px", fontSize: "0.84rem" }}>
                 ⚠️ {forgotError}
               </div>
             )}
 
             {forgotSuccess && (
-              <div style={{ background: "#f0fdf4", border: "1px solid #86efac", color: "#166534", padding: "10px 14px", borderRadius: "8px", marginBottom: "14px", fontSize: "0.84rem" }}>
+              <div role="status" style={{ background: "#f0fdf4", border: "1px solid #86efac", color: "#166534", padding: "10px 14px", borderRadius: "8px", marginBottom: "14px", fontSize: "0.84rem" }}>
                 ✓ {forgotSuccess}
               </div>
             )}
@@ -347,36 +373,43 @@ export default function LoginPage() {
               </form>
             ) : (
               <form onSubmit={handleResetSubmit} style={{ display: "grid", gap: "14px" }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
-                  New Password *
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
+                  <label htmlFor="forgot-new-password">New Password *</label>
                   <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
                     <input
+                      id="forgot-new-password"
                       type={showNewPassword ? "text" : "password"}
                       required
                       placeholder="Create a new password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      style={{ padding: "11px 40px 11px 14px", border: "1px solid var(--line)", borderRadius: "6px", fontSize: "0.9rem", width: "100%" }}
+                      style={{ padding: "11px 44px 11px 14px", border: "1px solid var(--line)", borderRadius: "6px", fontSize: "0.9rem", width: "100%" }}
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
+                      aria-label={showNewPassword ? "Hide new password" : "Show new password"}
+                      aria-pressed={showNewPassword}
                       title={showNewPassword ? "Hide password" : "Show password"}
                       style={{
                         position: "absolute",
-                        right: "10px",
+                        right: "6px",
                         background: "none",
                         border: "none",
                         cursor: "pointer",
                         color: "#64748b",
                         fontSize: "1rem",
-                        padding: "2px",
+                        minWidth: "36px",
+                        minHeight: "36px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                       }}
                     >
-                      {showNewPassword ? "👁️" : "🙈"}
+                      <span aria-hidden="true">{showNewPassword ? "👁️" : "🙈"}</span>
                     </button>
                   </div>
-                </label>
+                </div>
 
                 {/* Password Validation Checklist */}
                 <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 14px", fontSize: "0.78rem" }}>
@@ -400,33 +433,40 @@ export default function LoginPage() {
                   </div>
                 </div>
 
-                <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
-                  Confirm New Password *
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
+                  <label htmlFor="forgot-confirm-password">Confirm New Password *</label>
                   <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
                     <input
+                      id="forgot-confirm-password"
                       type={showConfirmPassword ? "text" : "password"}
                       required
                       placeholder="Re-enter password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      style={{ padding: "11px 40px 11px 14px", border: "1px solid var(--line)", borderRadius: "6px", fontSize: "0.9rem", width: "100%" }}
+                      style={{ padding: "11px 44px 11px 14px", border: "1px solid var(--line)", borderRadius: "6px", fontSize: "0.9rem", width: "100%" }}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                      aria-pressed={showConfirmPassword}
                       title={showConfirmPassword ? "Hide password" : "Show password"}
                       style={{
                         position: "absolute",
-                        right: "10px",
+                        right: "6px",
                         background: "none",
                         border: "none",
                         cursor: "pointer",
                         color: "#64748b",
                         fontSize: "1rem",
-                        padding: "2px",
+                        minWidth: "36px",
+                        minHeight: "36px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                       }}
                     >
-                      {showConfirmPassword ? "👁️" : "🙈"}
+                      <span aria-hidden="true">{showConfirmPassword ? "👁️" : "🙈"}</span>
                     </button>
                   </div>
                   {confirmPassword && (
@@ -434,7 +474,7 @@ export default function LoginPage() {
                       {newPassword === confirmPassword ? "✓ Passwords match" : "✕ Passwords do not match"}
                     </span>
                   )}
-                </label>
+                </div>
 
                 <button
                   type="submit"

@@ -224,6 +224,7 @@ function ProductsContent({
 
         <div className="filter-selects">
           <select
+            aria-label="Filter by brand"
             value={brandsList.includes(selectedBrand) ? selectedBrand : "All"}
             onChange={(event) => handleFiltersChange(event.target.value, "All")}
           >
@@ -233,6 +234,7 @@ function ProductsContent({
           </select>
 
           <select
+            aria-label="Filter by category"
             value={categoryList.includes(selectedCategory) ? selectedCategory : "All"}
             onChange={(event) => handleFiltersChange(selectedBrand, event.target.value)}
           >
