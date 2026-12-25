@@ -2,6 +2,18 @@ import React from "react";
 import Link from "next/link";
 import InterfaceIcon from "@/components/InterfaceIcon";
 
+export const metadata = {
+  title: "Page Not Found | Efforts Engineers",
+  description: "The requested page could not be found. Browse our compressor spare parts catalog or contact our Pune team.",
+  robots: {
+    index: false,
+    follow: true,
+  },
+  alternates: {
+    canonical: null,
+  },
+};
+
 export default function NotFound() {
   return (
     <main className="section-shell" style={{ textAlign: "center", padding: "80px 20px", maxWidth: "700px", margin: "0 auto" }}>

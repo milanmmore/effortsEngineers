@@ -1467,10 +1467,12 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-md);
   padding: 24px;
   text-align: center;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .export-stat-box dt {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 2.2rem;
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
   font-weight: 800;
   color: var(--primary);
 }
@@ -2410,6 +2412,13 @@ h1, h2, h3, h4, h5, h6 {
   }
   .why-choose-grid, .services-grid, .catalog-grid, .testimonials-grid, .cert-grid {
     grid-template-columns: 1fr;
+  }
+  .export-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .export-stat-box {
+    padding: 18px 16px;
   }
   .footer-grid {
     grid-template-columns: 1fr;

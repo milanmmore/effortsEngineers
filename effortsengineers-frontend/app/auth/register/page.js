@@ -70,6 +70,7 @@ export default function RegisterPage() {
 
         {success && (
           <div
+            role="status"
             style={{
               background: "#f0fdf4",
               border: "1px solid #86efac",
@@ -103,6 +104,7 @@ export default function RegisterPage() {
 
         {errorMessage && (
           <div
+            role="alert"
             style={{
               background: "#fef2f2",
               border: "1px solid #fca5a5",
@@ -153,41 +155,46 @@ export default function RegisterPage() {
             />
           </label>
 
-          <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
-            Password *
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", fontWeight: 700 }}>
+            <label htmlFor="register-password">Password *</label>
             <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
               <input
+                id="register-password"
                 type={showPassword ? "text" : "password"}
                 required
                 placeholder="Create a password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                style={{ padding: "12px 42px 12px 14px", border: "1px solid var(--line)", borderRadius: "6px", fontSize: "0.92rem", width: "100%" }}
+                style={{ padding: "12px 46px 12px 14px", border: "1px solid var(--line)", borderRadius: "6px", fontSize: "0.92rem", width: "100%" }}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
                 title={showPassword ? "Hide password" : "Show password"}
                 style={{
                   position: "absolute",
-                  right: "12px",
+                  right: "6px",
                   background: "none",
                   border: "none",
                   cursor: "pointer",
                   color: "#64748b",
                   fontSize: "1.05rem",
-                  padding: "4px",
+                  minWidth: "36px",
+                  minHeight: "36px",
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
-                {showPassword ? "👁️" : "🙈"}
+                <span aria-hidden="true">{showPassword ? "👁️" : "🙈"}</span>
               </button>
             </div>
             <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 400 }}>
               Must include min. 8 characters, uppercase, lowercase, number, and special character.
             </span>
-          </label>
+          </div>
 
           <button
             type="submit"

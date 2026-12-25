@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createApiUrl } from "@/lib/apiBaseUrl";
 import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
@@ -5,6 +6,13 @@ import { buildCatalogPath, getProductDetailTitle } from "@/lib/catalogProducts";
 import ProductDetailClient from "./ProductDetailClient";
 
 export const dynamic = "force-dynamic";
+
+const fetchProductById = cache(async (id) => {
+  const response = await fetch(createApiUrl("catalog", id), { cache: "no-store", redirect: "error" });
+  if (response.status === 404) return { status: 404, product: null };
+  if (!response.ok) return { status: response.status, product: null };
+  return { status: response.status, product: await response.json() };
+});
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -17,15 +25,14 @@ export async function generateMetadata({ params }) {
   }
 
   try {
-    const response = await fetch(createApiUrl("catalog", id), { cache: "no-store", redirect: "error" });
-    if (!response.ok) {
+    const { status, product } = await fetchProductById(id);
+    if (status < 200 || status >= 300 || !product) {
       return {
         title: "Product details | Efforts Engineers",
         description: "Compressor spare-part details.",
         robots: { index: false, follow: false },
       };
     }
-    const product = await response.json();
     const displayName = getProductDetailTitle(product);
     const title = `${displayName} | Efforts Engineers`;
     const description = product.description ||
@@ -87,25 +94,26 @@ export default async function ProductDetailPage({ params, searchParams }) {
     q: typeof resolvedSearchParams.q === "string" ? resolvedSearchParams.q.slice(0, 120) : "",
   });
 
-  let response;
+  let productResult;
   try {
-    response = await fetch(createApiUrl("catalog", id), { cache: "no-store", redirect: "error" });
+    productResult = await fetchProductById(id);
   } catch (error) {
     console.error("Failed to load product details:", error);
     throw new Error("Unable to load product details.");
   }
 
-  if (response.status === 404) notFound();
-  if (!response.ok) {
-    throw new Error(`Catalog API returned ${response.status} for product ${id}.`);
+  if (productResult.status === 404) notFound();
+  if (productResult.status < 200 || productResult.status >= 300 || !productResult.product) {
+    throw new Error(`Catalog API returned ${productResult.status} for product ${id}.`);
   }
 
-  const product = await response.json();
+  const product = productResult.product;
   const displayName = getProductDetailTitle(product);
+  const productUrl = new URL(`/products/${id}`, SITE_ORIGIN).toString();
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
-    url: new URL(`/products/${id}`, SITE_ORIGIN).toString(),
+    url: productUrl,
     name: displayName,
     description: product.description || undefined,
     category: product.category || undefined,
@@ -116,10 +124,36 @@ export default async function ProductDetailPage({ params, searchParams }) {
       : undefined,
   };
   const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: new URL("/", SITE_ORIGIN).toString(),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Compressor Spare Parts Catalog",
+        item: new URL("/products", SITE_ORIGIN).toString(),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: displayName,
+        item: productUrl,
+      },
+    ],
+  };
+  const breadcrumbDataJson = JSON.stringify(breadcrumbData).replace(/</g, "\\u003c");
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbDataJson }} />
       <ProductDetailClient product={product} backHref={backHref} />
     </>
   );

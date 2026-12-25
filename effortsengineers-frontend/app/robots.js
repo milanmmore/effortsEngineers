@@ -1,6 +1,6 @@
 import { IS_INDEXING_ENABLED, SITE_ORIGIN } from "@/config/siteOrigin";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export default function robots() {
   if (!IS_INDEXING_ENABLED) {

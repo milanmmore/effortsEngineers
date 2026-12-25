@@ -41,7 +41,7 @@ export default function ContactClient({ initialBrand = "", initialPartName = "" 
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary"
-              style={{ background: "#22c55e", borderColor: "#16a34a", width: "100%", justifyContent: "center" }}
+              style={{ background: "#15803d", borderColor: "#166534", width: "100%", justifyContent: "center" }}
             >
               Message on WhatsApp
             </a>
